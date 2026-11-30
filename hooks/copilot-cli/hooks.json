@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -m pyveil hook pre-tool-use --client copilot-cli",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -m pyveil hook post-tool-use --client copilot-cli",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

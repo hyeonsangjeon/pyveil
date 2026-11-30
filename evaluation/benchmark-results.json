@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-11-30T05:52:35Z",
+  "machine": {
+    "os": "Darwin",
+    "os_release": "27.0.0",
+    "arch": "arm64",
+    "cpu_brand": "Apple M6",
+    "cpu_cores_logical": 12
+  },
+  "python_version": "3.12.15",
+  "corpus_path": "evaluation/corpus.json",
+  "corpus_cases": 39,
+  "corpus_positive_cases": 33,
+  "corpus_negative_cases": 6,
+  "corpus_expected_findings": 36,
+  "shared_pii_entities": [
+    "CREDIT_CARD",
+    "EMAIL",
+    "PHONE"
+  ],
+  "shared_pii_cases": 20,
+  "shared_pii_positive_cases": 14,
+  "shared_pii_negative_cases": 6,
+  "shared_pii_expected_findings": 15,
+  "warm_passes": 50,
+  "reproduce_command": "python3 evaluation/benchmark_compare.py --python 3.12 --passes 50 --output evaluation/benchmark-results.json",
+  "disclosure": "Measured locally in isolated uv virtual environments on the same Python runtime. evaluation/corpus.json is a synthetic supported-shape regression corpus (39 cases: PII + developer secrets + negative controls), not a representative real-world NLP benchmark. shared_pii_subset isolates the 20 cases targeting EMAIL, PHONE, and CREDIT_CARD plus negative controls for fair comparison with Presidio's built-in PII recognizers. Presidio supports NER discovery of unknown person names, locations, organizations, and dates via spaCy/transformer models, which pyveil deliberately does not attempt and which are not represented in this corpus. Presidio was explicitly configured with en_core_web_sm instead of its default en_core_web_lg (~382 MiB). Latency values are machine-dependent local diagnostics, not SLAs. No raw sensitive values from evaluation/corpus.json are included in this file.",
+  "tools": {
+    "pyveil": {
+      "status": "measured",
+      "version": "0.4.0",
+      "python_version": "3.12.15",
+      "runtime_dependency_count": 0,
+      "installed_package_count": 1,
+      "installed_footprint_kb": 262.19,
+      "installed_footprint_mb": 0.256,
+      "footprint_measurement_note": "Sum of pyveil source package and dist-info metadata bytes, excluding __pycache__.",
+      "airgap_offline_runnable": true,
+      "requires_model_download": false,
+      "requires_api_key_or_hub_token": false,
+      "cold_import_ms": {
+        "runs": 5,
+        "import_only_samples_ms": [
+          13.018,
+          13.415,
+          11.688,
+          12.574,
+          13.929
+        ],
+        "import_only_median_ms": 13.018,
+        "import_and_init_samples_ms": [
+          13.028,
+          13.427,
+          11.698,
+          12.584,
+          13.939
+        ],
+        "import_and_init_median_ms": 13.028
+      },
+      "warm_redaction_latency": {
+        "passes": 50,
+        "documents_evaluated": 1950,
+        "total_ms": 26.635,
+        "median_ms_per_doc": 0.0125,
+        "p95_ms_per_doc": 0.0202,
+        "throughput_docs_per_sec": 73212.6
+      },
+      "accuracy": {
+        "full_corpus": {
+          "cases": 39,
+          "positive_cases": 33,
+          "negative_cases": 6,
+          "expected_findings": 36,
+          "true_positive": 36,
+          "false_positive": 0,
+          "false_negative": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "leaked_sensitive_values": 0,
+          "raw_findings_exposed": 0,
+          "mismatches": []
+        },
+        "shared_pii_subset": {
+          "cases": 20,
+          "positive_cases": 14,
+          "negative_cases": 6,
+          "expected_findings": 15,
+          "true_positive": 15,
+          "false_positive": 0,
+          "false_negative": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "leaked_sensitive_values": 0,
+          "raw_findings_exposed": 0,
+          "mismatches": []
+        }
+      }
+    },
+    "presidio-analyzer": {
+      "status": "measured",
+      "versions": {
+        "presidio-analyzer": "2.2.366",
+        "spacy": "3.8.18",
+        "en_core_web_sm": "3.8.0"
+      },
+      "python_version": "3.12.15",
+      "nlp_model": "en_core_web_sm",
+      "nlp_model_note": "Configured explicitly with en_core_web_sm (~12.2 MiB wheel) for faster local evaluation; default AnalyzerEngine() without configuration attempts to download en_core_web_lg (~382 MiB).",
+      "runtime_dependency_count": 51,
+      "installed_package_count": 52,
+      "site_packages_kb": 113618.88,
+      "site_packages_mb": 110.956,
+      "footprint_measurement_note": "Sum of installed site-packages files (presidio-analyzer + spacy + en_core_web_sm + dependencies), excluding __pycache__.",
+      "airgap_offline_runnable": true,
+      "requires_model_download": true,
+      "requires_api_key_or_hub_token": false,
+      "entity_mapping": {
+        "EMAIL_ADDRESS": "EMAIL",
+        "PHONE_NUMBER": "PHONE",
+        "CREDIT_CARD": "CREDIT_CARD"
+      },
+      "cold_import_and_init_ms": {
+        "runs": 3,
+        "import_only_samples_ms": [
+          547.718,
+          410.433,
+          428.528
+        ],
+        "import_only_median_ms": 428.528,
+        "import_and_init_samples_ms": [
+          1039.62,
+          577.32,
+          591.644
+        ],
+        "import_and_init_median_ms": 591.644
+      },
+      "warm_analysis_latency": {
+        "primary_mode": "scoped_shared_pii_entities",
+        "passes": 50,
+        "documents_evaluated": 1950,
+        "total_ms": 2844.148,
+        "median_ms_per_doc": 1.3898,
+        "p95_ms_per_doc": 2.2113,
+        "throughput_docs_per_sec": 685.6,
+        "scoped_shared_pii_entities": {
+          "passes": 50,
+          "documents_evaluated": 1950,
+          "total_ms": 2844.148,
+          "median_ms_per_doc": 1.3898,
+          "p95_ms_per_doc": 2.2113,
+          "throughput_docs_per_sec": 685.6
+        },
+        "default_all_entities": {
+          "passes": 50,
+          "documents_evaluated": 1950,
+          "total_ms": 3161.139,
+          "median_ms_per_doc": 1.5472,
+          "p95_ms_per_doc": 2.4166,
+          "throughput_docs_per_sec": 616.9
+        }
+      },
+      "accuracy": {
+        "shared_pii_subset": {
+          "cases": 20,
+          "positive_cases": 14,
+          "negative_cases": 6,
+          "expected_findings": 15,
+          "true_positive": 12,
+          "false_positive": 1,
+          "false_negative": 3,
+          "precision": 0.9231,
+          "recall": 0.8,
+          "f1": 0.8571,
+          "mismatches": [
+            {
+              "id": "email-plus-and-subdomain",
+              "expected": {
+                "EMAIL": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "email-e164-shaped-plus-tag",
+              "expected": {
+                "EMAIL": 1
+              },
+              "actual": {
+                "EMAIL": 1,
+                "PHONE": 1
+              }
+            },
+            {
+              "id": "phone-korean-mobile",
+              "expected": {
+                "PHONE": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "phone-e164-minimum-length",
+              "expected": {
+                "PHONE": 1
+              },
+              "actual": {}
+            }
+          ]
+        },
+        "full_corpus": {
+          "cases": 39,
+          "positive_cases": 33,
+          "negative_cases": 6,
+          "expected_findings": 36,
+          "true_positive": 14,
+          "false_positive": 2,
+          "false_negative": 22,
+          "precision": 0.875,
+          "recall": 0.3889,
+          "f1": 0.5385,
+          "mismatches": [
+            {
+              "id": "email-plus-and-subdomain",
+              "expected": {
+                "EMAIL": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "email-e164-shaped-plus-tag",
+              "expected": {
+                "EMAIL": 1
+              },
+              "actual": {
+                "EMAIL": 1,
+                "PHONE": 1
+              }
+            },
+            {
+              "id": "phone-korean-mobile",
+              "expected": {
+                "PHONE": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "phone-e164-minimum-length",
+              "expected": {
+                "PHONE": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "jwt-compact",
+              "expected": {
+                "JWT": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "auth-bearer",
+              "expected": {
+                "AUTH_HEADER": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "auth-basic",
+              "expected": {
+                "AUTH_HEADER": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "auth-token",
+              "expected": {
+                "AUTH_HEADER": 1
+              },
+              "actual": {
+                "PHONE": 1
+              }
+            },
+            {
+              "id": "auth-apikey",
+              "expected": {
+                "AUTH_HEADER": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "auth-apikey-composite",
+              "expected": {
+                "AUTH_HEADER": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "private-key-pem",
+              "expected": {
+                "PRIVATE_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-openai-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-github-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-github-pat-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-slack-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-google-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "api-key-aws-shape",
+              "expected": {
+                "API_KEY": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "url-access-token",
+              "expected": {
+                "URL_QUERY_SECRET": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "url-api-key",
+              "expected": {
+                "URL_QUERY_SECRET": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "kv-password",
+              "expected": {
+                "KV_SECRET": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "kv-cookie",
+              "expected": {
+                "KV_SECRET": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "kv-secret",
+              "expected": {
+                "KV_SECRET": 1
+              },
+              "actual": {}
+            },
+            {
+              "id": "multiple-entities",
+              "expected": {
+                "API_KEY": 1,
+                "EMAIL": 1,
+                "PHONE": 1
+              },
+              "actual": {
+                "EMAIL": 1,
+                "PHONE": 1
+              }
+            }
+          ]
+        },
+        "default_entities_diagnostic": {
+          "unmapped_entity_counts_on_full_corpus": {
+            "DATE_TIME": 4,
+            "MEDICAL_LICENSE": 1,
+            "NRP": 1,
+            "ORGANIZATION": 3,
+            "UK_NHS": 2,
+            "URL": 5,
+            "US_BANK_NUMBER": 10,
+            "US_DRIVER_LICENSE": 11,
+            "UUID": 1
+          },
+          "unmapped_entity_counts_on_negative_cases": {
+            "DATE_TIME": 2,
+            "NRP": 1,
+            "US_BANK_NUMBER": 2,
+            "US_DRIVER_LICENSE": 3,
+            "UUID": 1
+          }
+        }
+      },
+      "fairness_note": "Presidio provides spaCy/NER-backed detection for unknown person names, locations, organizations, and dates that pyveil deliberately does not attempt and that are not part of evaluation/corpus.json. Conversely, Presidio does not ship built-in secret recognizers for API keys, JWTs, PEM keys, auth headers, or URL/KV secrets."
+    },
+    "guardrails-ai": {
+      "status": "airgap_pii_unavailable",
+      "version": "0.11.0",
+      "python_version": "3.12.15",
+      "runtime_dependency_count": 112,
+      "installed_package_count": 113,
+      "site_packages_kb": 313782.63,
+      "site_packages_mb": 306.428,
+      "footprint_measurement_note": "Sum of installed site-packages files for base `guardrails-ai` and its dependencies (before installing any PII validator or NLP model), excluding __pycache__.",
+      "cold_import_ms": {
+        "runs": 3,
+        "import_only_samples_ms": [
+          3157.996,
+          923.011,
+          852.003
+        ],
+        "import_only_median_ms": 923.011
+      },
+      "airgap_pii_runnable": false,
+      "requires_model_download": true,
+      "requires_api_key_or_hub_token": true,
+      "airgap_probe": {
+        "bundled_validators_count": 0,
+        "bundled_pii_validators": [],
+        "hub_token_configured": false,
+        "hub_service_url": "https://hub.api.guardrailsai.com",
+        "hub_export_errors": {
+          "DetectPII": "AttributeError: module 'guardrails.hub' has no attribute 'DetectPII'",
+          "GuardrailsPII": "AttributeError: module 'guardrails.hub' has no attribute 'GuardrailsPII'"
+        },
+        "direct_detect_pii_import_error": "ModuleNotFoundError: No module named 'guardrails_ai.detect_pii'",
+        "init_error": null,
+        "observed_reason": "Base `guardrails-ai` ships 0 bundled PII validators (`validators_registry` is empty). `guardrails.hub.DetectPII` and `guardrails.hub.GuardrailsPII` are unavailable offline without installing validators via Guardrails Hub (`hub.api.guardrailsai.com`, which requires network access and a Hub API token from `guardrails configure`) or installing separate PyPI validator packages (e.g. `guardrails-ai-detect-pii`, which wraps Presidio and requires additional runtime NLTK/spaCy model downloads)."
+      },
+      "warm_analysis_latency": null,
+      "accuracy": {
+        "shared_pii_subset": null,
+        "full_corpus": null
+      }
+    }
+  }
+}

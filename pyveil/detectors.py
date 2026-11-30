@@ -16,6 +16,9 @@ PRIVATE_KEY = "PRIVATE_KEY"
 API_KEY = "API_KEY"
 URL_QUERY_SECRET = "URL_QUERY_SECRET"
 KV_SECRET = "KV_SECRET"
+KR_RRN = "KR_RRN"
+KR_BRN = "KR_BRN"
+KR_BANK_ACCOUNT = "KR_BANK_ACCOUNT"
 
 
 @dataclass(frozen=True)
@@ -74,7 +77,10 @@ PRIORITY = {
     API_KEY: 85,
     URL_QUERY_SECRET: 80,
     KV_SECRET: 75,
+    KR_RRN: 72,
+    KR_BANK_ACCOUNT: 71,
     CREDIT_CARD: 70,
+    KR_BRN: 62,
     EMAIL: 60,
     PHONE: 50,
 }
@@ -224,13 +230,17 @@ def _phone_matches(text: str) -> Iterable[DetectedValue]:
 def _custom_rule_matches(text: str, rules: Sequence[CustomRule]) -> Iterable[DetectedValue]:
     for rule in rules:
         for match in rule.finditer(text):
-            if match.start() == match.end():
+            start, end = match.span(rule.group)
+            if start < 0 or start == end:
+                continue
+            candidate = match.group(rule.group)
+            if rule.validator is not None and not rule.validator(candidate):
                 continue
             yield DetectedValue(
                 rule.entity,
-                match.start(),
-                match.end(),
-                match.group(),
+                start,
+                end,
+                candidate,
                 rule.detector,
                 rule.rule_id,
                 rule.confidence,

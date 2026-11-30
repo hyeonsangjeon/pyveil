@@ -22,7 +22,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Application-to-model. No network egress; deterministic scoped HMAC placeholders.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "prompt-output",
@@ -41,7 +41,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Model-to-consumer. Applied after the model call, before display or chaining.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "tool-call-arguments",
@@ -49,7 +49,7 @@
       "status": "verified",
       "channel": "tool.call.arguments",
       "install": "pip install pyveil",
-      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.TOOL_CALL_ARGUMENTS)",
+      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.TOOL_CALL_ARGUMENTS); pyveil proxy; pyveil hook pre-tool-use",
       "capabilities": [
         "Redact PII in model-controlled tool arguments and fail closed on credentials (AUTH_HEADER, PRIVATE_KEY, API_KEY, JWT, KV_SECRET, URL_QUERY_SECRET) by raising BlockedSensitiveData."
       ],
@@ -61,7 +61,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Model-to-tool. Credentials block before a tool executes.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "tool-call-result",
@@ -69,7 +69,7 @@
       "status": "verified",
       "channel": "tool.call.result",
       "install": "pip install pyveil",
-      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.TOOL_CALL_RESULT)",
+      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.TOOL_CALL_RESULT); pyveil proxy; pyveil hook post-tool-use",
       "capabilities": [
         "Redact sensitive values in nested tool output before it returns to the model, preserving JSON structure and non-sensitive fields."
       ],
@@ -80,7 +80,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Tool-to-model. Applied to tool output before it re-enters context.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "mcp-resource-content",
@@ -88,7 +88,7 @@
       "status": "verified",
       "channel": "mcp.resource.content",
       "install": "pip install pyveil",
-      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.MCP_RESOURCE_CONTENT)",
+      "entrypoint": "pyveil.Veil.redact_data (channel=Channel.MCP_RESOURCE_CONTENT); pyveil proxy",
       "capabilities": [
         "Redact sensitive values in MCP resource payloads, including token-bearing URLs, before content enters agent context."
       ],
@@ -99,7 +99,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Resource-to-agent. Applied to resource content before context assembly.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "memory-write",
@@ -118,7 +118,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Application-to-store. Applied before embedding or persistence.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "trace-span-attributes",
@@ -137,7 +137,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Application-to-telemetry. Applied before span export.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     },
     {
       "id": "log-record",
@@ -156,7 +156,7 @@
       "verification_command": "python -m pytest tests/test_compatibility_surfaces.py",
       "security_boundary": "Application-to-sink. Applied before log handlers run.",
       "evidence": "compatibility/receipt.json",
-      "last_verified": "2026-07-24"
+      "last_verified": "2026-11-30"
     }
   ]
 }

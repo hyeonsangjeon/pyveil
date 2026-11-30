@@ -22,8 +22,17 @@ def load_cases(path: Path = CORPUS_PATH) -> list[dict[str, Any]]:
     return payload["cases"]
 
 
-def evaluate(cases: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    veil = Veil.high(secret=b"synthetic-evaluation-only", scope="evaluation/v1")
+def evaluate(
+    cases: Sequence[dict[str, Any]],
+    *,
+    rulepacks: Sequence[str] = (),
+    corpus_label: str = "synthetic built-in detector regression corpus",
+) -> dict[str, Any]:
+    veil = Veil.high(
+        secret=b"synthetic-evaluation-only",
+        scope="evaluation/v1",
+        rulepacks=tuple(rulepacks),
+    )
     true_positive = 0
     false_positive = 0
     false_negative = 0
@@ -41,7 +50,8 @@ def evaluate(cases: Sequence[dict[str, Any]]) -> dict[str, Any]:
         false_positive += sum((actual - expected).values())
         false_negative += sum((expected - actual).values())
 
-        leaked = [value for value in case.get("sensitive", []) if value in result.text]
+        sensitive_values = case.get("sensitive") or case.get("sensitive_values") or []
+        leaked = [value for value in sensitive_values if value in result.text]
         raw_findings = [finding.type for finding in result.findings if finding.raw is not None]
         changed_negative = not expected and result.text != case["text"]
         if expected != actual or leaked or raw_findings or changed_negative:
@@ -60,7 +70,8 @@ def evaluate(cases: Sequence[dict[str, Any]]) -> dict[str, Any]:
     precision_denominator = true_positive + false_positive
     recall_denominator = true_positive + false_negative
     return {
-        "corpus": "synthetic built-in detector regression corpus",
+        "corpus": corpus_label,
+        "rulepacks": list(rulepacks),
         "cases": len(cases),
         "positive_cases": positive_cases,
         "negative_cases": len(cases) - positive_cases,
@@ -120,12 +131,33 @@ def print_human(result: dict[str, Any]) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--corpus",
+        type=Path,
+        default=CORPUS_PATH,
+        help="Path to an evaluation corpus JSON file (default: evaluation/corpus.json)",
+    )
+    parser.add_argument(
+        "--rulepack",
+        action="append",
+        default=[],
+        help="Optional detector rulepack to enable (repeatable, e.g. --rulepack kr)",
+    )
     parser.add_argument("--check", action="store_true", help="Exit non-zero on any mismatch")
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     parser.add_argument("--benchmark", action="store_true", help="Run a local latency diagnostic")
     args = parser.parse_args()
 
-    result = evaluate(load_cases())
+    corpus_label = (
+        "synthetic built-in detector regression corpus"
+        if args.corpus.resolve() == CORPUS_PATH.resolve()
+        else f"synthetic detector regression corpus ({args.corpus.name})"
+    )
+    result = evaluate(
+        load_cases(args.corpus),
+        rulepacks=tuple(args.rulepack),
+        corpus_label=corpus_label,
+    )
     if args.benchmark:
         result["benchmark"] = benchmark()
     if args.json:

@@ -8,6 +8,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
+MAX_GIF_BYTES = 512 * 1024
+MAX_MEDIA_BYTES = 700 * 1024
 
 
 class DocumentationHTML(HTMLParser):
@@ -48,6 +50,23 @@ def quickstart_code(root: Path = ROOT) -> str:
     if len(matches) != 1:
         raise ValueError("README must contain exactly one marked Python quickstart")
     return matches[0].strip()
+
+
+def check_media_sizes(root: Path = ROOT) -> list[str]:
+    media_dir = root / "docs" / "media"
+    if not media_dir.is_dir():
+        return []
+
+    errors: list[str] = []
+    for path in sorted(media_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        size = path.stat().st_size
+        limit = MAX_GIF_BYTES if path.suffix.lower() == ".gif" else MAX_MEDIA_BYTES
+        if size > limit:
+            rel = path.relative_to(root).as_posix()
+            errors.append(f"{rel}: {size} bytes exceeds media budget of {limit} bytes")
+    return errors
 
 
 def check_documentation(root: Path = ROOT) -> list[str]:
@@ -91,6 +110,8 @@ def check_documentation(root: Path = ROOT) -> list[str]:
             path = unquote(urlsplit(link[len(prefix) :]).path)
             if not (root / path).is_file():
                 errors.append(f"README: missing repository target {path}")
+    if (root / "docs" / "media").is_dir():
+        errors.extend(check_media_sizes(root))
     return errors
 
 

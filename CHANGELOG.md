@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.4.0 - 2026-11-30
+
+Agent runtime boundaries, optional Korean PII rulepack, structured raw-free
+audit logging, and reproducible local comparison benchmarks — keeping zero core
+runtime dependencies across Python 3.8 through 3.14.
+
+### Added
+
+- **One-command local MCP proxy (`pyveil proxy`)**: wraps stdio MCP servers
+  (auto-detecting `Content-Length` and NDJSON framing) and Streamable HTTP/SSE
+  servers (`--transport http --listen HOST:PORT --upstream URL`) with
+  channel-aware JSON-RPC 2.0 redaction, incremental SSE frame redaction,
+  fail-closed JSON-RPC `-32001` credential blocking on `tool.call.arguments`
+  (`--on-block error|redact`), optional `--redact-stderr`, `--rulepack`, and
+  `--audit-log`.
+- **Coding-agent hooks (`pyveil hook`) and portable skill**: added
+  `pyveil hook pre-tool-use`, `post-tool-use`, and `print-config --target
+  claude-code|copilot-cli|codex` with client envelope auto-detection,
+  `--mode block|redact|audit`, heuristic sensitive file-path protection
+  (`.env`, `*.pem`, `*.key`, SSH keys, `.aws/credentials`, `.netrc`, excluding
+  safe `.env` templates), ready-to-use templates under `hooks/`, portable
+  `skills/pyveil/SKILL.md`, and `docs/integrations/agent-hooks.md`.
+- **Optional clean-room Korean PII rulepack (`--rulepack kr`)**: added
+  `rulepacks=("kr",)`, `korean_pii_rules(strict_checksum=...)`,
+  `available_rulepacks()`, `get_rulepack()`, and public `Entity.KR_RRN`,
+  `Entity.KR_BRN`, and `Entity.KR_BANK_ACCOUNT` covering citizen (`1-4`) and
+  foreigner (`5-8`) RRNs with century-aware calendar date and mod-11 validation
+  (plus `strict_checksum=False` for post-October 2020 randomized RRNs),
+  NTS-checksummed BRNs, context-anchored Korean bank accounts, and
+  context-anchored contiguous Korean mobile numbers under `PHONE`. LOW masking
+  for `KR_RRN` masks all 13 digits with zero DOB or gender leakage.
+- **Korean PII evaluation corpus (`evaluation/corpus_kr.json`)**: added 45
+  clean-room synthetic cases (31 positive, 14 negative, 41 expected findings)
+  and `--corpus` / `--rulepack` flags in `evaluation/evaluate.py`.
+- **Structured raw-free JSONL audit logging (`AuditLogger`, `AuditEvent`)**:
+  added thread-safe metadata-only JSONL logging (`--audit-log`) across CLI,
+  `pyveil proxy`, and `pyveil hook` without raw sensitive values, payload
+  bodies, secrets, raw file paths, or placeholder tokens.
+- **Reproducible isolated comparison benchmark**: added
+  `evaluation/benchmark_compare.py` and verified local diagnostics in
+  `evaluation/benchmark-results.json` comparing `pyveil 0.4.0`,
+  `presidio-analyzer 2.2.366`, and `guardrails-ai 0.11.0` on isolated `uv`
+  virtual environments, plus demo GIF rendering tooling
+  (`scripts/render_demo_gif.py`).
+
+### Changed
+
+- Updated `docs/integrations/mcp.md`, `docs/detector-provenance.md`,
+  `docs/redaction-reference.md`, `docs/file-runs.md`, `docs/evaluation.html`,
+  `docs/guides/pyveil-vs-presidio.html`, `llms.txt`, `docs/llms.txt`, and
+  `AGENTS.md` for v0.4.0 capabilities, measured comparison evidence, and
+  updated `0.4.0` file-run version pins.
+
+### Upgrading
+
+- Install with `python -m pip install --upgrade pyveil==0.4.0`.
+- Existing file-run configurations pin an exact version. After reviewing this
+  release, change `pyveil_version` in your `pyveil.json` to `0.4.0`, or keep
+  `0.3.1` installed for a pinned reproduction. Keep your input, scope, and
+  private key unchanged; do not re-run `init` or regenerate keys to upgrade.
+
 ## 0.3.1 - 2026-10-02
 
 Documentation and onboarding patch. No changes to the core redaction API or

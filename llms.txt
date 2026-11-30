@@ -37,7 +37,16 @@
 - [Detector provenance](docs/detector-provenance.md)
 - [Roadmap](docs/roadmap.md)
 - [Release checklist](docs/release-checklist.md)
-- [MCP integration](docs/integrations/mcp.md)
+- [MCP integration and one-command proxy](docs/integrations/mcp.md)
+- [Coding-agent hooks integration](docs/integrations/agent-hooks.md)
+- [Claude Code hook template](hooks/claude-code/settings.json)
+- [GitHub Copilot CLI hook template](hooks/copilot-cli/hooks.json)
+- [Codex MCP proxy and hook template](hooks/codex/config.toml)
+- [Portable coding-agent skill](skills/pyveil/SKILL.md)
+- [Optional Korean PII evaluation corpus](evaluation/corpus_kr.json)
+- [Isolated comparison benchmark script](evaluation/benchmark_compare.py)
+- [Measured comparison benchmark results](evaluation/benchmark-results.json)
+- [Demo GIF renderer](scripts/render_demo_gif.py)
 - [Logging integration](docs/integrations/logging.md)
 - [Tracing integration](docs/integrations/tracing.md)
 - [Agent instructions](AGENTS.md)
@@ -47,6 +56,11 @@
 
 - Start with the README Python quickstart for in-process redaction. It needs only `pip install pyveil`.
 - `examples/*.py` requires a repository checkout; these recipes are not installed by pip. `pyveil.integrations.*` modules are installed.
+- Use `pyveil proxy -- <command>` for stdio MCP servers or `pyveil proxy --transport http --listen 127.0.0.1:8787 --upstream <url>` for Streamable HTTP/SSE MCP servers. Default `--on-block error` returns JSON-RPC `-32001` without forwarding blocked credentials on `tool.call.arguments`.
+- Use `pyveil hook pre-tool-use`, `pyveil hook post-tool-use`, and `pyveil hook print-config --target claude-code|copilot-cli|codex` (or the templates under `hooks/` and `skills/pyveil/SKILL.md`) for coding-agent tool boundaries. Never embed real secrets in hook or MCP config files; `PYVEIL_SECRET` must be provided via environment.
+- Treat hook sensitive-path blocking (`.env`, `*.pem`, `*.key`, SSH private keys, `.aws/credentials`, `.netrc`) as a filename heuristic guard complementing content redaction, not an OS sandbox or prompt-injection firewall.
+- Enable the optional clean-room Korean PII rulepack explicitly via `--rulepack kr`, `rulepacks=("kr",)`, or `korean_pii_rules(strict_checksum=...)` (`KR_RRN`, `KR_BRN`, `KR_BANK_ACCOUNT`, and context-anchored contiguous Korean mobile under `PHONE`).
+- Use `AuditLogger` or `--audit-log <path|stderr>` for structured metadata-only JSONL audit events with zero raw sensitive values, payload bodies, secrets, raw file paths, or placeholder tokens.
 - Use `pyveil run pyveil.json` for real file jobs; the ledger pins paths, policy, and package version.
 - `pyveil init --example` creates synthetic input, not a mock response. Never call it a live provider test.
 - Use `python scripts/verify_first_run.py --wheel WHEEL` to check a clean installed run within 300 seconds.
@@ -56,7 +70,7 @@
 - Use `Channel` and `Entity` enums when writing policy examples.
 - Use `CustomRule.exact(...)` for values the application already knows are
   sensitive and `CustomRule(...)` for narrow domain identifier regexes.
-- Run `python evaluation/evaluate.py --check` before changing built-in detectors.
+- Run `python evaluation/evaluate.py --check` and `python evaluation/evaluate.py --corpus evaluation/corpus_kr.json --rulepack kr --check` before changing built-in or Korean rulepack detectors.
 - Run `pyveil replay --format json` after changing a supported agent boundary.
 - Do not expose unmasking functions to a model-controlled tool.
 - Do not claim pyveil guarantees compliance or perfect sensitive-data detection.

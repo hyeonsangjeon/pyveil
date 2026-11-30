@@ -1,10 +1,13 @@
 """User-defined rules for known values and domain identifiers."""
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
-from typing import Iterable, Iterator, Match, Pattern, Union, cast
+from typing import Callable, Iterable, Iterator, Match, Pattern, Union, cast
 
 PatternSource = Union[str, Pattern[str]]
+RuleValidator = Callable[[str], bool]
 
 
 @dataclass(frozen=True)
@@ -14,6 +17,9 @@ class CustomRule:
     Use a regex string or compiled pattern for structured domain identifiers.
     Use :meth:`exact` when the application already knows the sensitive values,
     such as customer names loaded from an authenticated record.
+    Optional ``group`` selects a regex capture group to mask while leaving
+    surrounding context text intact, and ``validator`` filters candidate
+    matches with deterministic checks (such as checksums).
     """
 
     entity: str
@@ -22,6 +28,8 @@ class CustomRule:
     detector: str = "custom_rule"
     confidence: float = 1.0
     priority: int = 65
+    group: int = 0
+    validator: RuleValidator | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         entity = str(self.entity).strip().upper()
@@ -33,6 +41,8 @@ class CustomRule:
             raise ValueError("custom rule confidence must be between 0 and 1")
         if self.priority < 0:
             raise ValueError("custom rule priority must be non-negative")
+        if self.validator is not None and not callable(self.validator):
+            raise TypeError("custom rule validator must be callable or None")
 
         if isinstance(self.pattern, str):
             compiled = re.compile(self.pattern)
@@ -40,6 +50,10 @@ class CustomRule:
             compiled = self.pattern
         else:
             raise TypeError("custom rule pattern must be a string or compiled text regex")
+        if not isinstance(self.group, int) or isinstance(self.group, bool):
+            raise TypeError("custom rule group must be an integer")
+        if self.group < 0 or self.group > compiled.groups:
+            raise ValueError(f"custom rule group must be between 0 and {compiled.groups}")
         object.__setattr__(self, "entity", entity)
         object.__setattr__(self, "pattern", compiled)
 
@@ -52,13 +66,13 @@ class CustomRule:
     def exact(
         cls,
         entity: str,
-        values: Union[str, Iterable[str]],
+        values: str | Iterable[str],
         *,
         ignore_case: bool = False,
         word_boundaries: bool = True,
         rule_id: str = "",
         priority: int = 65,
-    ) -> "CustomRule":
+    ) -> CustomRule:
         """Build a rule from values the application already knows are sensitive."""
 
         source_values = (values,) if isinstance(values, str) else tuple(values)

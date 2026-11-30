@@ -24,7 +24,7 @@
     "headline": "pyveil vs Presidio, llm-guard, NER, and enterprise DLP",
     "description": "A decision guide for selecting and layering PII redaction tools in Python LLM applications.",
     "datePublished": "2026-07-11",
-    "dateModified": "2026-07-11",
+    "dateModified": "2026-11-30",
     "author": {"@type": "Person", "name": "Hyeon Sang Jeon", "url": "https://github.com/hyeonsangjeon"},
     "mainEntityOfPage": "https://hyeonsangjeon.github.io/pyveil/guides/pyveil-vs-presidio.html",
     "about": ["PII redaction", "Microsoft Presidio", "llm-guard", "named entity recognition", "DLP"]
@@ -48,7 +48,7 @@
       <p class="eyebrow">Decision guide</p>
       <h1>pyveil vs Presidio, NER, guardrails, and <strong>enterprise DLP</strong>.</h1>
       <p class="lede">These tools solve different layers of the sensitive-data problem. The honest answer is often to combine them.</p>
-      <p class="meta">Published July 11, 2026 &middot; No compliance claims &middot; Links to primary projects</p>
+      <p class="meta">Updated November 30, 2026 &middot; Measured locally on pyveil 0.4.0 &middot; No compliance claims &middot; Links to primary projects</p>
     </div>
   </div>
 
@@ -57,6 +57,7 @@
       <nav class="toc" aria-label="On this page">
         <a href="#short-answer">Short answer</a>
         <a href="#matrix">Comparison</a>
+        <a href="#measured-comparison">Measured comparison</a>
         <a href="#pyveil">Choose pyveil</a>
         <a href="#presidio">Choose Presidio or NER</a>
         <a href="#guardrails">Choose guardrails</a>
@@ -92,6 +93,84 @@
             <tr><td>Compliance guarantee</td><td>No</td><td>No</td><td>No</td><td>Depends on contract and deployment</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="measured-comparison">
+        <h2>Measured local comparison</h2>
+        <p>All numbers below are copied verbatim from <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/evaluation/benchmark-results.json"><code>evaluation/benchmark-results.json</code></a>, generated locally in isolated <code>uv</code> virtual environments on the same runtime: <strong>Apple M6</strong> (12 logical cores, <code>arm64</code>, Darwin 27.0.0), <strong>Python 3.12.15</strong>, measured at <code>2026-11-30T05:52:35Z</code> across <code>50</code> warm passes (<code>1,950</code> documents evaluated) on <code>evaluation/corpus.json</code> (<code>39</code> cases: <code>33</code> positive, <code>6</code> negative, <code>36</code> expected findings; shared PII subset: <code>20</code> cases: <code>14</code> positive, <code>6</code> negative, <code>15</code> expected findings targeting <code>EMAIL</code>, <code>PHONE</code>, and <code>CREDIT_CARD</code>).</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>pyveil 0.4.0</th>
+              <th>presidio-analyzer 2.2.366<br><span class="comment">(spacy 3.8.18, en_core_web_sm 3.8.0)</span></th>
+              <th>guardrails-ai 0.11.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Runtime dependencies (installed packages)</td>
+              <td class="yes">0 (1 package)</td>
+              <td>51 (52 packages)</td>
+              <td>112 (113 packages, base only)</td>
+            </tr>
+            <tr>
+              <td>Disk footprint (excl. <code>__pycache__</code>)</td>
+              <td class="yes">262.19 KB (0.256 MB)</td>
+              <td>113,618.88 KB (110.956 MB)</td>
+              <td>313,782.63 KB (306.428 MB, base only before PII validators/models)</td>
+            </tr>
+            <tr>
+              <td>Cold import only (median)</td>
+              <td class="yes">13.018 ms (5 runs)</td>
+              <td>428.528 ms (3 runs)</td>
+              <td>923.011 ms (3 runs)</td>
+            </tr>
+            <tr>
+              <td>Cold import + init (median)</td>
+              <td class="yes">13.028 ms (5 runs)</td>
+              <td>591.644 ms (3 runs)</td>
+              <td class="partial">Not runnable offline (0 bundled PII validators)</td>
+            </tr>
+            <tr>
+              <td>Warm latency per doc (median / p95)</td>
+              <td class="yes">0.0125 ms / 0.0202 ms (26.635 ms total)</td>
+              <td>1.3898 ms / 2.2113 ms (2,844.148 ms total, scoped shared PII); 1.5472 ms / 2.4166 ms (3,161.139 ms total, default all entities)</td>
+              <td class="partial">Not measured offline</td>
+            </tr>
+            <tr>
+              <td>Warm throughput (1,950 docs)</td>
+              <td class="yes">73,212.6 docs/sec</td>
+              <td>685.6 docs/sec (scoped shared PII); 616.9 docs/sec (default all entities)</td>
+              <td class="partial">Not measured offline</td>
+            </tr>
+            <tr>
+              <td>Shared PII subset (20 cases, 15 expected) P / R / F1</td>
+              <td class="yes">1.000 / 1.000 / 1.000 (TP 15, FP 0, FN 0)</td>
+              <td>0.9231 / 0.8000 / 0.8571 (TP 12, FP 1, FN 3)</td>
+              <td class="partial">Not measured offline</td>
+            </tr>
+            <tr>
+              <td>Full corpus (39 cases, 36 expected) P / R / F1</td>
+              <td class="yes">1.000 / 1.000 / 1.000 (TP 36, FP 0, FN 0)</td>
+              <td>0.8750 / 0.3889 / 0.5385 (TP 14, FP 2, FN 22)</td>
+              <td class="partial">Not measured offline</td>
+            </tr>
+            <tr>
+              <td>Air-gap / offline PII status</td>
+              <td class="yes">Runnable offline; no model download or Hub token</td>
+              <td>Runnable offline once spaCy model wheel is pre-installed (requires model download; configured with <code>en_core_web_sm</code> ~12.2 MiB here vs default <code>en_core_web_lg</code> ~382 MiB)</td>
+              <td class="partial"><code>airgap_pii_unavailable</code>: 0 bundled PII validators; <code>DetectPII</code>/<code>GuardrailsPII</code> require Guardrails Hub (<code>hub.api.guardrailsai.com</code>) + API token or separate packages + runtime model downloads</td>
+            </tr>
+          </tbody>
+        </table>
+        <pre><code>python3 evaluation/benchmark_compare.py --python 3.12 --passes 50 --output evaluation/benchmark-results.json</code></pre>
+        <div class="callout warn">
+          <strong>Fairness and scope disclosure</strong>
+          <p><code>evaluation/corpus.json</code> is a synthetic supported-shape regression corpus (39 cases: PII + developer secrets + negative controls), not a representative real-world NLP benchmark. Latency numbers are machine-dependent local diagnostics, not SLAs.</p>
+          <p><strong>Credit where Presidio wins:</strong> Presidio provides spaCy/transformer NER discovery for unknown person names, locations, organizations, and dates that pyveil deliberately does not attempt and that are not represented in <code>evaluation/corpus.json</code>. Conversely, Presidio does not ship built-in secret recognizers for API keys, JWTs, PEM private keys, auth headers, or URL/KV secrets, which explains its full-corpus recall of <code>0.3889</code>.</p>
+          <p>Full raw JSON output and mismatch diagnostics live in <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/evaluation/benchmark-results.json"><code>evaluation/benchmark-results.json</code></a> and <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/evaluation/benchmark_compare.py"><code>evaluation/benchmark_compare.py</code></a>.</p>
+        </div>
       </section>
 
       <section id="pyveil">

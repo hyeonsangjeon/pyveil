@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pyveil"
-version = "0.3.1"
+version = "0.4.0"
 description = "Local PII and secret redaction for Python LLM apps, AI agents, tool calls, and MCP"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -128,7 +128,7 @@ Support = "https://github.com/hyeonsangjeon/pyveil/discussions"
 pyveil = "pyveil.cli:main"
 
 [tool.setuptools]
-packages = ["pyveil", "pyveil.integrations"]
+packages = ["pyveil", "pyveil.integrations", "pyveil.rulepacks"]
 
 [tool.setuptools.package-data]
 pyveil = ["py.typed"]

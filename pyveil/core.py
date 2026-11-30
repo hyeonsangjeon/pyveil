@@ -12,6 +12,7 @@ from .levels import Action, Level
 from .masking import mask_value
 from .placeholders import Secret, normalize_secret, placeholder
 from .policy import Policy
+from .rulepacks import resolve_rulepacks
 from .rules import CustomRule
 from .utils import json_pointer, looks_like_json, safe_string, stats_counts
 
@@ -32,6 +33,7 @@ class Veil:
         placeholder_length: int = 12,
         max_input_chars: Optional[int] = 1_000_000,
         rules: Sequence[CustomRule] = (),
+        rulepacks: Sequence[str] = (),
     ) -> None:
         if secret is None:
             raise ValueError("secret is required for stable HMAC placeholders")
@@ -40,9 +42,12 @@ class Veil:
         self.policy = policy or Policy(default_level=level)
         self.placeholder_length = placeholder_length
         self.max_input_chars = max_input_chars
-        self.rules = tuple(rules)
-        if not all(isinstance(rule, CustomRule) for rule in self.rules):
+        pack_rules = resolve_rulepacks(rulepacks) if rulepacks else ()
+        combined_rules = tuple(pack_rules) + tuple(rules)
+        if not all(isinstance(rule, CustomRule) for rule in combined_rules):
             raise TypeError("rules must contain CustomRule instances")
+        self.rulepacks = tuple(rulepacks)
+        self.rules = combined_rules
 
     @classmethod
     def high(
@@ -52,6 +57,7 @@ class Veil:
         policy: Optional[Policy] = None,
         max_input_chars: Optional[int] = 1_000_000,
         rules: Sequence[CustomRule] = (),
+        rulepacks: Sequence[str] = (),
     ) -> "Veil":
         """Create a HIGH redactor for agent/model/tool boundaries."""
 
@@ -62,6 +68,7 @@ class Veil:
             policy=policy,
             max_input_chars=max_input_chars,
             rules=rules,
+            rulepacks=rulepacks,
         )
 
     @classmethod
@@ -72,6 +79,7 @@ class Veil:
         policy: Optional[Policy] = None,
         max_input_chars: Optional[int] = 1_000_000,
         rules: Sequence[CustomRule] = (),
+        rulepacks: Sequence[str] = (),
     ) -> "Veil":
         """Create a LOW redactor for human-facing diagnostic previews."""
 
@@ -82,6 +90,7 @@ class Veil:
             policy=policy or Policy.default_low(),
             max_input_chars=max_input_chars,
             rules=rules,
+            rulepacks=rulepacks,
         )
 
     def redact_text(self, text: str, channel: ChannelLike = "prompt.input") -> RedactionResult:
@@ -309,6 +318,7 @@ def redact_text(
     placeholder_length: int = 12,
     max_input_chars: Optional[int] = 1_000_000,
     rules: Sequence[CustomRule] = (),
+    rulepacks: Sequence[str] = (),
 ) -> RedactionResult:
     """Redact text with a one-shot ``Veil`` instance.
 
@@ -323,6 +333,7 @@ def redact_text(
         placeholder_length=placeholder_length,
         max_input_chars=max_input_chars,
         rules=rules,
+        rulepacks=rulepacks,
     )
     return veil.redact_text(text, channel=channel)
 
@@ -338,6 +349,7 @@ def redact_data(
     placeholder_length: int = 12,
     max_input_chars: Optional[int] = 1_000_000,
     rules: Sequence[CustomRule] = (),
+    rulepacks: Sequence[str] = (),
 ) -> RedactionResult:
     """Redact structured data with a one-shot ``Veil`` instance.
 
@@ -352,6 +364,7 @@ def redact_data(
         placeholder_length=placeholder_length,
         max_input_chars=max_input_chars,
         rules=rules,
+        rulepacks=rulepacks,
     )
     return veil.redact_data(data, channel=channel)
 
@@ -365,6 +378,7 @@ def _one_shot_veil(
     placeholder_length: int,
     max_input_chars: Optional[int],
     rules: Sequence[CustomRule],
+    rulepacks: Sequence[str],
 ) -> Veil:
     resolved_secret = secret or os.environ.get("PYVEIL_SECRET")
     if resolved_secret is None:
@@ -377,4 +391,5 @@ def _one_shot_veil(
         placeholder_length=placeholder_length,
         max_input_chars=max_input_chars,
         rules=rules,
+        rulepacks=rulepacks,
     )

@@ -5,7 +5,14 @@ from typing import Any
 
 import pytest
 
-from scripts.documentation_checks import DocumentationHTML, check_documentation, quickstart_code
+from scripts.documentation_checks import (
+    MAX_GIF_BYTES,
+    MAX_MEDIA_BYTES,
+    DocumentationHTML,
+    check_documentation,
+    check_media_sizes,
+    quickstart_code,
+)
 
 
 def test_documentation_links_and_quickstarts() -> None:
@@ -65,3 +72,50 @@ def test_documentation_check_rejects_drift_and_broken_navigation(tmp_path: Path)
     assert any("missing target" in error for error in errors)
     assert any("PyPI-safe" in error for error in errors)
     assert any("missing repository target" in error for error in errors)
+
+
+def _write_minimal_valid_docs(root: Path) -> None:
+    (root / "docs").mkdir(exist_ok=True)
+    (root / "README.md").write_text(
+        "<!-- quickstart:python -->\n```python\nprint(1)\n```\n<!-- /quickstart:python -->\n",
+        encoding="utf-8",
+    )
+    for name in ("index.html", "manual.html"):
+        (root / "docs" / name).write_text(
+            "<code data-quickstart>print(1)</code>",
+            encoding="utf-8",
+        )
+
+
+def test_media_size_guard_passes_within_budget(tmp_path: Path) -> None:
+    _write_minimal_valid_docs(tmp_path)
+    assert check_media_sizes(tmp_path) == []
+
+    media_dir = tmp_path / "docs" / "media"
+    media_dir.mkdir()
+    (media_dir / "demo.gif").write_bytes(b"0" * MAX_GIF_BYTES)
+    (media_dir / "preview.png").write_bytes(b"0" * MAX_MEDIA_BYTES)
+
+    assert check_media_sizes(tmp_path) == []
+    assert check_documentation(tmp_path) == []
+
+
+def test_media_size_guard_rejects_oversized_gif_and_other_media(tmp_path: Path) -> None:
+    _write_minimal_valid_docs(tmp_path)
+    media_dir = tmp_path / "docs" / "media"
+    media_dir.mkdir()
+    (media_dir / "within-budget.gif").write_bytes(b"0" * 1024)
+    (media_dir / "within-budget.png").write_bytes(b"0" * 1024)
+    (media_dir / "oversized.gif").write_bytes(b"0" * (MAX_GIF_BYTES + 1))
+    (media_dir / "UPPER.GIF").write_bytes(b"0" * (MAX_GIF_BYTES + 1))
+    (media_dir / "oversized.png").write_bytes(b"0" * (MAX_MEDIA_BYTES + 1))
+
+    media_errors = check_media_sizes(tmp_path)
+    assert len(media_errors) == 3
+    assert any("docs/media/oversized.gif" in error for error in media_errors)
+    assert any("docs/media/UPPER.GIF" in error for error in media_errors)
+    assert any("docs/media/oversized.png" in error for error in media_errors)
+    assert all("within-budget" not in error for error in media_errors)
+
+    doc_errors = check_documentation(tmp_path)
+    assert doc_errors == media_errors

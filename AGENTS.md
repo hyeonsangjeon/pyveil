@@ -24,7 +24,14 @@ Do not turn pyveil into a general DLP suite, gateway, Presidio clone, or prompt-
 - Validate the run ledger: `python3 -m pyveil test-config pyveil.json`
 - Run the privacy boundary replay: `python3 -m pyveil replay --format json`
 - Run CLI locally: `PYVEIL_SECRET=dev-secret python3 -m pyveil redact <file>`
+- Run stdio MCP proxy: `PYVEIL_SECRET=dev-secret python3 -m pyveil proxy -- <mcp-server-cmd>`
+- Run HTTP/SSE MCP proxy: `PYVEIL_SECRET=dev-secret python3 -m pyveil proxy --transport http --listen 127.0.0.1:8787 --upstream http://127.0.0.1:9000/mcp`
+- Run coding-agent hooks: `PYVEIL_SECRET=dev-secret python3 -m pyveil hook pre-tool-use --client auto` and `post-tool-use`
+- Print coding-agent hook config templates: `python3 -m pyveil hook print-config --target claude-code|copilot-cli|codex`
 - Run detector evaluation: `python3 evaluation/evaluate.py --check`
+- Run optional Korean PII evaluation: `python3 evaluation/evaluate.py --corpus evaluation/corpus_kr.json --rulepack kr --check`
+- Run isolated comparison benchmark: `python3 evaluation/benchmark_compare.py --python 3.12 --passes 50 --output evaluation/benchmark-results.json`
+- Render demo GIF asset: `python3 scripts/render_demo_gif.py`
 - Run the OpenAI boundary without a key: `PYVEIL_SECRET=dev-secret OPENAI_MODEL=gpt-5.6-luna python3 -m pyveil.integrations.openai --dry-run`
 - Run the Anthropic boundary without a key: `PYVEIL_SECRET=dev-secret ANTHROPIC_MODEL=claude-haiku-4-5 python3 -m pyveil.integrations.anthropic --dry-run`
 - Run the Ollama boundary without a model call: `PYVEIL_SECRET=dev-secret python3 -m pyveil.integrations.ollama --dry-run`
@@ -44,14 +51,28 @@ detector -> finding -> policy -> masker
 - Maskers produce LOW shape-preserving output or HIGH HMAC placeholders.
 - `CustomRule` adds trusted regex or exact known-value findings to the same
   detector, finding, policy, and masker pipeline.
+- Optional clean-room rulepacks (`--rulepack kr`, `rulepacks=("kr",)`,
+  `korean_pii_rules()`) plug into the same `CustomRule` pipeline without adding
+  dependencies.
+- `pyveil proxy` (stdio and Streamable HTTP/SSE MCP proxy), `pyveil hook`
+  (Claude Code, Copilot CLI, Codex `PreToolUse`/`PostToolUse` middleware), and
+  `AuditLogger` (`--audit-log`) wrap the same core pipeline at agent runtime
+  boundaries.
 - Prefer public `Channel` and `Entity` enums in examples when avoiding stringly-typed policy code.
 
 ## Security Rules
 
 - Never log raw sensitive values in tests, exceptions, docs, or fixtures.
+- Keep `AuditLogger` / `--audit-log` JSONL records free of raw sensitive values,
+  payload bodies, secrets, raw file paths, and placeholder tokens.
 - Do not expose reversible unmasking to an LLM-controlled tool.
 - Do not port proprietary legacy rules or business-specific telecom rules.
-- Do not add CLI defaults that silently reuse a hard-coded redaction secret.
+- Do not add CLI defaults that silently reuse a hard-coded redaction secret;
+  keep `pyveil proxy` and `pyveil hook` fail-closed when `PYVEIL_SECRET` is
+  missing, and never commit raw secrets in hook or MCP config templates.
+- Treat hook sensitive-path blocking (`.env`, `*.pem`, `*.key`, SSH keys,
+  `.aws/credentials`, `.netrc`) as a filename heuristic guard complementing
+  content redaction, not an OS sandbox or prompt-injection firewall.
 - Keep CLI JSON input structure-preserving; tool, MCP, and trace payloads are usually JSON-shaped.
 - Never claim `demo`, `replay`, or provider dry-runs are live model calls.
 - Keep file-run receipts free of raw data, secret values, and personal paths.
@@ -87,6 +108,15 @@ This repository includes files meant for coding agents and LLM readers:
 - [docs/file-runs.md](docs/file-runs.md)
 - [docs/guides/](docs/guides/)
 - [docs/integrations/mcp.md](docs/integrations/mcp.md)
+- [docs/integrations/agent-hooks.md](docs/integrations/agent-hooks.md)
+- [hooks/claude-code/settings.json](hooks/claude-code/settings.json)
+- [hooks/copilot-cli/hooks.json](hooks/copilot-cli/hooks.json)
+- [hooks/codex/config.toml](hooks/codex/config.toml)
+- [skills/pyveil/SKILL.md](skills/pyveil/SKILL.md)
+- [evaluation/corpus_kr.json](evaluation/corpus_kr.json)
+- [evaluation/benchmark_compare.py](evaluation/benchmark_compare.py)
+- [evaluation/benchmark-results.json](evaluation/benchmark-results.json)
+- [scripts/render_demo_gif.py](scripts/render_demo_gif.py)
 - [docs/integrations/openai.md](docs/integrations/openai.md)
 - [docs/integrations/anthropic.md](docs/integrations/anthropic.md)
 - [docs/integrations/ollama.md](docs/integrations/ollama.md)
