@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pyveil - Python PII and secret redaction for LLM apps and AI agents</title>
-  <meta name="description" content="Dependency-free Python middleware that redacts PII, API keys, tokens, and known sensitive values before LLM prompts, tool calls, MCP, memory, logs, and traces.">
-  <meta name="keywords" content="Python PII redaction, LLM privacy, AI agent security, secret redaction, MCP security, tool call guardrail">
+  <meta name="description" content="Zero-dependency local Python PII and secret redaction for MCP servers (pyveil proxy), coding-agent hooks (Claude Code, Codex, Copilot CLI), and LLM apps.">
+  <meta name="keywords" content="Python PII redaction, LLM privacy, AI agent security, secret redaction, MCP proxy, coding agent hooks, tool call guardrail">
   <link rel="canonical" href="https://hyeonsangjeon.github.io/pyveil/">
   <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="sitemap.xml" type="application/xml">
   <link rel="alternate" href="llms.txt" type="text/plain" title="LLM-readable documentation">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="pyveil">
-  <meta property="og:title" content="pyveil - PII and secret redaction for Python AI agents">
-  <meta property="og:description" content="Local, dependency-free redaction before LLM prompts, tool calls, MCP, memory, logs, and traces.">
+  <meta property="og:title" content="pyveil - PII and secret redaction for MCP servers, coding agents, and Python LLM apps">
+  <meta property="og:description" content="Zero-dependency local redaction via pyveil proxy, pyveil hook, and explicit Python SDK boundaries.">
   <meta property="og:url" content="https://hyeonsangjeon.github.io/pyveil/">
   <meta property="og:image" content="https://hyeonsangjeon.github.io/pyveil/media/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="pyveil - PII and secret redaction for Python AI agents">
-  <meta name="twitter:description" content="Local, dependency-free redaction before LLM prompts, tool calls, MCP, memory, logs, and traces.">
+  <meta name="twitter:title" content="pyveil - PII and secret redaction for MCP servers, coding agents, and Python LLM apps">
+  <meta name="twitter:description" content="Zero-dependency local redaction via pyveil proxy, pyveil hook, and explicit Python SDK boundaries.">
   <meta name="twitter:image" content="https://hyeonsangjeon.github.io/pyveil/media/social-preview.png">
   <script type="application/ld+json">
   {
@@ -27,9 +27,9 @@
     "name": "pyveil",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "Any",
-    "softwareVersion": "0.3.1",
+    "softwareVersion": "0.4.0",
     "programmingLanguage": "Python",
-    "description": "Local PII and secret redaction for Python LLM apps and AI agents.",
+    "description": "Zero-dependency local PII and secret redaction for MCP servers, coding agents, and Python LLM apps.",
     "url": "https://hyeonsangjeon.github.io/pyveil/",
     "downloadUrl": "https://pypi.org/project/pyveil/",
     "codeRepository": "https://github.com/hyeonsangjeon/pyveil",
@@ -339,15 +339,71 @@
     </nav>
     <div class="hero-inner">
       <h1><strong>pyveil</strong></h1>
-      <p class="lead">Redact PII and secrets before LLM calls. Local Python. No API key.</p>
+      <p class="lead">Zero-dependency local PII and secret redaction for MCP servers, coding agents, and Python LLM apps. Air-gap local. No API key.</p>
       <div class="actions">
-        <a class="button primary" href="#quickstart">Try the Python example</a>
-        <a class="button" href="#integrations">Integrations</a>
+        <a class="button primary" href="#v04-highlights">MCP proxy &amp; agent hooks</a>
+        <a class="button" href="#quickstart">Python quickstart</a>
+        <a class="button" href="guides/pyveil-vs-presidio.html#measured-comparison">Measured benchmarks</a>
       </div>
     </div>
   </header>
 
   <main>
+    <section class="section" id="v04-highlights">
+      <h2>Drop-in MCP proxy, coding-agent hooks, and v0.4.0 highlights</h2>
+      <p>Wrap stdio or Streamable HTTP/SSE MCP servers with <code>pyveil proxy</code>, guard Claude Code, Codex, and GitHub Copilot CLI tool calls with <code>pyveil hook</code>, or call <code>Veil</code> explicitly in Python. Zero core runtime dependencies, Python 3.8&ndash;3.14.</p>
+      <div class="code-row">
+        <pre><code>export PYVEIL_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+
+# 1. One-command stdio MCP proxy (fail-closed -32001 on credentials)
+python3 -m pyveil proxy --rulepack kr --audit-log pyveil-audit.jsonl \
+  -- npx -y @modelcontextprotocol/server-filesystem .
+
+# 2. Streamable HTTP / SSE local reverse proxy
+python3 -m pyveil proxy --transport http \
+  --listen 127.0.0.1:8787 --upstream http://127.0.0.1:9000/mcp</code></pre>
+        <pre><code># 3. Print coding-agent hook configs (Claude Code / Copilot CLI / Codex)
+python3 -m pyveil hook print-config --target claude-code
+python3 -m pyveil hook print-config --target copilot-cli
+python3 -m pyveil hook print-config --target codex
+
+# Portable skill: skills/pyveil/SKILL.md
+# Templates: hooks/claude-code/, hooks/codex/, hooks/copilot-cli/</code></pre>
+      </div>
+      <div class="grid" style="margin-top:16px;">
+        <a class="recipe" href="manual.html#mcp-proxy">
+          <h3>One-command MCP proxy</h3>
+          <p>Drop-in stdio and Streamable HTTP/SSE proxy with fail-closed JSON-RPC <code>-32001</code> credential blocking and incremental SSE frame redaction.</p>
+          <span class="more">MCP proxy reference &rarr;</span>
+        </a>
+        <a class="recipe" href="manual.html#agent-hooks">
+          <h3>Coding-agent hooks &amp; skill</h3>
+          <p><code>PreToolUse</code> / <code>PostToolUse</code> guards for Claude Code, Codex, and Copilot CLI plus a portable <code>SKILL.md</code>.</p>
+          <span class="more">Agent hooks reference &rarr;</span>
+        </a>
+        <a class="recipe" href="manual.html#korean-pii">
+          <h3>Optional Korean PII (<code>--rulepack kr</code>)</h3>
+          <p>Clean-room <code>KR_RRN</code> (mod-11/date, zero DOB leakage in LOW), <code>KR_BRN</code> (NTS checksum), <code>KR_BANK_ACCOUNT</code>, and KR mobile (45-case corpus: 1.000/1.000).</p>
+          <span class="more">Korean PII rulepack &rarr;</span>
+        </a>
+        <a class="recipe" href="manual.html#audit-log">
+          <h3>Raw-free JSONL audit log</h3>
+          <p><code>--audit-log</code> and <code>AuditLogger</code> emit metadata-only records (<code>entity_counts</code>, <code>rule_ids</code>, <code>latency_ms</code>) with zero raw values.</p>
+          <span class="more">Audit schema &rarr;</span>
+        </a>
+        <a class="recipe" href="guides/pyveil-vs-presidio.html#measured-comparison">
+          <h3>Measured local benchmarks</h3>
+          <p><code>pyveil 0.4.0</code> (Apple M6, Python 3.12.15): <code>0</code> runtime deps, <code>262.19 KB</code> footprint, <code>13.028 ms</code> cold import+init, <code>0.0125 ms</code> warm median (<code>73,212.6 docs/sec</code>), offline air-gap ready.</p>
+          <span class="more">Full comparison table &rarr;</span>
+        </a>
+        <a class="recipe" href="evaluation.html">
+          <h3>Reproducible corpora</h3>
+          <p>39-case core regression corpus (1.000/1.000) and 45-case Korean PII corpus (1.000/1.000), checked in CI with zero raw-value leaks.</p>
+          <span class="more">Inspect evidence &rarr;</span>
+        </a>
+      </div>
+    </section>
+
     <section class="section" id="quickstart">
       <h2>From raw context to a redacted request</h2>
       <p>Install with <code>python -m pip install pyveil</code>, then run this complete example. Python 3.8+; no provider request.</p>
@@ -377,7 +433,7 @@ print(safe.data[0]["content"])</code></pre>
     <section class="section">
       <h2>One config. A real processed file.</h2>
       <div class="code-row">
-        <pre><code>python -m pip install pyveil==0.3.1
+        <pre><code>python -m pip install pyveil==0.4.0
 python -m pyveil init --example
 python -m pyveil run
 
@@ -399,6 +455,16 @@ python -m pyveil run
       <h2>Start with your integration</h2>
       <p>Installable provider helpers ship with pyveil. OpenAI Agents and LiteLLM wrappers are checkout recipes; each guide lists setup, keyless execution, and limits.</p>
       <div class="grid">
+        <a class="recipe" href="manual.html#mcp-proxy">
+          <h3>MCP proxy (stdio &amp; HTTP/SSE)</h3>
+          <p>Wrap any stdio or Streamable HTTP/SSE MCP server with one command and block tool credentials fail-closed.</p>
+          <span class="more">Setup and options &rarr;</span>
+        </a>
+        <a class="recipe" href="manual.html#agent-hooks">
+          <h3>Claude Code, Codex &amp; Copilot CLI</h3>
+          <p>Attach PreToolUse/PostToolUse hooks and the portable SKILL.md without external runtime dependencies.</p>
+          <span class="more">Hooks and templates &rarr;</span>
+        </a>
         <a class="recipe" href="https://github.com/hyeonsangjeon/pyveil/blob/main/docs/integrations/openai-agents-vs-litellm.md#openai-agents-sdk">
           <h3>OpenAI Agents SDK</h3>
           <p>Redact initial input before Runner.run. Run the checkout example without an API key.</p>
@@ -485,8 +551,9 @@ python -m pyveil run
 
     <section class="section">
       <h2>Demo</h2>
-      <p class="lead">The package keeps core behavior local, deterministic, and small: no network calls, no unmasking API, no third-party core dependency.</p>
-      <img class="demo" src="media/pyveil-awesome-demo.gif" loading="lazy" alt="pyveil redacts synthetic sensitive context before agent boundaries">
+      <p class="lead">Synthetic local CLI run: PreToolUse <code>.env</code> deny, fail-closed MCP <code>-32001</code> block, <code>--rulepack kr</code> masking, and raw-free JSONL audit (no live LLM API call).</p>
+      <img class="demo" src="media/pyveil-v04-demo.gif" loading="lazy" alt="pyveil blocking .env reads and masking MCP tool PII locally">
+      <p style="margin-top:10px; color:var(--muted); font-size:14px;">Reproduced locally from the real installed CLI via <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/scripts/render_demo_gif.py">scripts/render_demo_gif.py</a>.</p>
     </section>
 
     <footer class="section footer">

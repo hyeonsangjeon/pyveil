@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic regression cases for pyveil's opt-in Korean PII rulepack (kr). All identifiers are clean-room synthetic checksum values, not real people's data.",
+  "cases": [
+    {
+      "id": "kr-rrn-citizen-1900s-male",
+      "text": "본인확인 주민등록번호 850315-1000025 확인 완료",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["850315-1000025"]
+    },
+    {
+      "id": "kr-rrn-citizen-1900s-female",
+      "text": "가입자 주민번호: 920724-2000027",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["920724-2000027"]
+    },
+    {
+      "id": "kr-rrn-citizen-2000s-male",
+      "text": "신청인 010512-3000031 서류 접수",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["010512-3000031"]
+    },
+    {
+      "id": "kr-rrn-citizen-2000s-female",
+      "text": "대상자 041108-4000043 등록 완료",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["041108-4000043"]
+    },
+    {
+      "id": "kr-rrn-leap-year-2000",
+      "text": "윤년 출생자 000229-3000059 확인",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["000229-3000059"]
+    },
+    {
+      "id": "kr-rrn-foreigner-1900s-male",
+      "text": "외국인등록번호 880620-5000017 확인 요청",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["880620-5000017"]
+    },
+    {
+      "id": "kr-rrn-foreigner-1900s-female",
+      "text": "Foreign resident ID 950914-6000028 verified.",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["950914-6000028"]
+    },
+    {
+      "id": "kr-rrn-foreigner-2000s-male",
+      "text": "외국인등록번호: 020819-7000033",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["020819-7000033"]
+    },
+    {
+      "id": "kr-rrn-foreigner-2000s-female",
+      "text": "외국인등록번호(061203-8000048) 제출됨",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["061203-8000048"]
+    },
+    {
+      "id": "kr-rrn-contiguous-korean-keyword",
+      "text": "주민등록번호: 9001011000118 로 조회해 주세요.",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["9001011000118"]
+    },
+    {
+      "id": "kr-rrn-contiguous-foreigner-keyword",
+      "text": "외국인등록번호 9104105000121 심사 완료",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["9104105000121"]
+    },
+    {
+      "id": "kr-rrn-contiguous-english-keyword",
+      "text": "RRN=9207242000027",
+      "expected": {"KR_RRN": 1},
+      "sensitive": ["9207242000027"]
+    },
+    {
+      "id": "kr-brn-hyphenated-basic",
+      "text": "세금계산서 사업자등록번호 123-45-67891 발행 요청",
+      "expected": {"KR_BRN": 1},
+      "sensitive": ["123-45-67891"]
+    },
+    {
+      "id": "kr-brn-hyphenated-standalone",
+      "text": "Vendor registration 211-87-65434 approved.",
+      "expected": {"KR_BRN": 1},
+      "sensitive": ["211-87-65434"]
+    },
+    {
+      "id": "kr-brn-contiguous-korean-keyword",
+      "text": "사업자번호: 1058123457 확인 부탁드립니다.",
+      "expected": {"KR_BRN": 1},
+      "sensitive": ["1058123457"]
+    },
+    {
+      "id": "kr-brn-contiguous-english-keyword",
+      "text": "BRN=3148200017",
+      "expected": {"KR_BRN": 1},
+      "sensitive": ["3148200017"]
+    },
+    {
+      "id": "kr-brn-contiguous-zero-prefix",
+      "text": "사업자등록번호: 0123456782",
+      "expected": {"KR_BRN": 1},
+      "sensitive": ["0123456782"]
+    },
+    {
+      "id": "kr-bank-kb-hyphenated",
+      "text": "KB국민은행 123401-04-123457 으로 입금 바랍니다.",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["123401-04-123457"]
+    },
+    {
+      "id": "kr-bank-shinhan-hyphenated",
+      "text": "신한은행 110-123-456789 정산 예정",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["110-123-456789"]
+    },
+    {
+      "id": "kr-bank-kakaobank-hyphenated",
+      "text": "카카오뱅크 계좌 3333-01-1234567 확인 완료",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["3333-01-1234567"]
+    },
+    {
+      "id": "kr-bank-tossbank-hyphenated",
+      "text": "토스뱅크 입금계좌: 1000-1234-5678",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["1000-1234-5678"]
+    },
+    {
+      "id": "kr-bank-woori-hyphenated",
+      "text": "우리은행 환불계좌 1002-123-456789 접수",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["1002-123-456789"]
+    },
+    {
+      "id": "kr-bank-nh-hyphenated",
+      "text": "NH농협 정산계좌 302-1234-5678-91 등록",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["302-1234-5678-91"]
+    },
+    {
+      "id": "kr-bank-hana-contiguous",
+      "text": "하나은행 계좌번호 12345678901234 입니다.",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["12345678901234"]
+    },
+    {
+      "id": "kr-bank-english-keyword",
+      "text": "Refund bank account: 110123456789",
+      "expected": {"KR_BANK_ACCOUNT": 1},
+      "sensitive": ["110123456789"]
+    },
+    {
+      "id": "kr-mobile-contiguous-korean-keyword",
+      "text": "고객 연락처: 01012345678 로 회신 바랍니다.",
+      "expected": {"PHONE": 1},
+      "sensitive": ["01012345678"]
+    },
+    {
+      "id": "kr-mobile-contiguous-english-keyword",
+      "text": "mobile=01098765432",
+      "expected": {"PHONE": 1},
+      "sensitive": ["01098765432"]
+    },
+    {
+      "id": "kr-mobile-hyphenated-korean",
+      "text": "담당자 휴대폰 010-1234-5678",
+      "expected": {"PHONE": 1},
+      "sensitive": ["010-1234-5678"]
+    },
+    {
+      "id": "kr-combined-customer-inquiry",
+      "text": "안녕하세요, 주민번호 850315-1000025 확인 부탁드립니다. 세금계산서는 사업자등록번호 123-45-67891, 환불계좌는 카카오뱅크 3333-01-1234567이며 연락처는 01012345678, 이메일은 minsu@example.kr 입니다.",
+      "expected": {
+        "EMAIL": 1,
+        "KR_BANK_ACCOUNT": 1,
+        "KR_BRN": 1,
+        "KR_RRN": 1,
+        "PHONE": 1
+      },
+      "sensitive": [
+        "850315-1000025",
+        "123-45-67891",
+        "3333-01-1234567",
+        "01012345678",
+        "minsu@example.kr"
+      ]
+    },
+    {
+      "id": "kr-combined-settlement-memo",
+      "text": "거래처 사업자번호 211-87-65434 / 신한 110-123-456789 / 담당자 010-5555-6666",
+      "expected": {
+        "KR_BANK_ACCOUNT": 1,
+        "KR_BRN": 1,
+        "PHONE": 1
+      },
+      "sensitive": [
+        "211-87-65434",
+        "110-123-456789",
+        "010-5555-6666"
+      ]
+    },
+    {
+      "id": "kr-json-payload-text",
+      "text": "{\"rrn\": \"9001011000118\", \"brn\": \"123-45-67891\", \"account_no\": \"1002-123-456789\", \"mobile\": \"01012345678\", \"email\": \"ops@example.kr\"}",
+      "expected": {
+        "EMAIL": 1,
+        "KR_BANK_ACCOUNT": 1,
+        "KR_BRN": 1,
+        "KR_RRN": 1,
+        "PHONE": 1
+      },
+      "sensitive": [
+        "9001011000118",
+        "123-45-67891",
+        "1002-123-456789",
+        "01012345678",
+        "ops@example.kr"
+      ]
+    },
+    {
+      "id": "negative-rrn-invalid-checksum",
+      "text": "테스트 번호 920724-2000020 (체크섬 오류)",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-rrn-impossible-month-day",
+      "text": "잘못된 형식 991332-1234567 무시",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-rrn-impossible-feb-30",
+      "text": "불가능한 날짜 990230-1234567 무시",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-rrn-1900-non-leap-year",
+      "text": "평년 2월 29일 000229-1000011 무시",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-rrn-unanchored-contiguous",
+      "text": "주문번호 9001011000118 배송 준비 중",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-brn-invalid-checksum",
+      "text": "사업자등록번호 123-45-67890 체크섬 불일치",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-brn-all-zeros",
+      "text": "사업자등록번호 000-00-00000 플레이스홀더",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-brn-unanchored-contiguous",
+      "text": "발주코드 1234567891 출고 완료",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-bank-unanchored-tracking",
+      "text": "택배 송장번호 110-123-456789 배송 중",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-bank-unanchored-order",
+      "text": "주문번호 1002-123-456789 결제 완료",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-bank-our-order-false-anchor",
+      "text": "우리 주문번호 110-123-456789 확인 요청",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-timestamps-and-dates",
+      "text": "접수시각 2026-11-30 14:30:00, 배치 20261130143000",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-software-versions-and-invoices",
+      "text": "릴리스 v2.14.3, 청구서 INV-2026-00012345, 날짜 2026.11.30",
+      "expected": {},
+      "sensitive": []
+    },
+    {
+      "id": "negative-unanchored-eleven-digit-id",
+      "text": "회원식별자 89012345678, 티켓 20260711987",
+      "expected": {},
+      "sensitive": []
+    }
+  ]
+}

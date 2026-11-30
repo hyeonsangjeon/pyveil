@@ -18,7 +18,7 @@ class Channel(str, Enum):
 
 
 class Entity(str, Enum):
-    """Known sensitive entity types emitted by built-in detectors."""
+    """Known sensitive entity types emitted by built-in detectors and rulepacks."""
 
     EMAIL = "EMAIL"
     PHONE = "PHONE"
@@ -29,6 +29,9 @@ class Entity(str, Enum):
     API_KEY = "API_KEY"
     URL_QUERY_SECRET = "URL_QUERY_SECRET"
     KV_SECRET = "KV_SECRET"
+    KR_RRN = "KR_RRN"
+    KR_BRN = "KR_BRN"
+    KR_BANK_ACCOUNT = "KR_BANK_ACCOUNT"
 
 
 ChannelLike = Union[str, Channel]

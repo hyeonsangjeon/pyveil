@@ -1,15 +1,15 @@
 {
   "environment": {
     "implementation": "CPython",
-    "python_version": "3.10.12",
-    "system": "Linux"
+    "python_version": "3.15.0",
+    "system": "Darwin"
   },
   "gate": "pass",
-  "generated_at": "2026-07-24T10:20:35Z",
-  "git_commit": "03f2fac5d423bac0b1ba3b9396965fd726c808b4",
+  "generated_at": "2026-11-30T05:57:20Z",
+  "git_commit": "f6e9055b080d22a0bddd179091fa94164fc6cd37",
   "privacy_note": "Redaction counts and output hashes only. No raw prompt, PII, or secret is included. Placeholders are scoped HMAC digests.",
   "project": "pyveil",
-  "pyveil_version": "0.2.5",
+  "pyveil_version": "0.4.0",
   "redaction_summary": {
     "API_KEY": 2,
     "AUTH_HEADER": 1,

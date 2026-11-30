@@ -23,7 +23,7 @@
     "@type": "TechArticle",
     "headline": "pyveil detector evaluation: reproducible evidence",
     "datePublished": "2026-07-11",
-    "dateModified": "2026-07-11",
+    "dateModified": "2026-11-30",
     "author": {"@type": "Person", "name": "Hyeon Sang Jeon"},
     "mainEntityOfPage": "https://hyeonsangjeon.github.io/pyveil/evaluation.html",
     "about": ["PII detection evaluation", "secret redaction", "Python testing"]
@@ -46,8 +46,8 @@
     <div class="shell">
       <p class="eyebrow">Evidence, not promises</p>
       <h1>A reproducible detector <strong>regression evaluation</strong>.</h1>
-      <p class="lede">The public corpus tests documented supported shapes, negative examples, labeled-value removal, and the no-raw-findings contract on every change.</p>
-      <p class="meta">Corpus v1 &middot; pyveil 0.2.5 &middot; Last run July 16, 2026</p>
+      <p class="lede">The public corpora test documented supported shapes, negative examples, labeled-value removal, and the no-raw-findings contract on every change.</p>
+      <p class="meta">Core corpus v1 &amp; Optional KR corpus &middot; pyveil 0.4.0 &middot; Last run November 30, 2026</p>
     </div>
   </div>
 
@@ -116,6 +116,45 @@ scope: synthetic supported-shape regression only; not real-world PII recall</cod
             <tr><td><code>KV_SECRET</code></td><td>Password, cookie, secret, token pairs</td><td>Key-name driven</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="korean-corpus">
+        <h2>Optional Korean PII corpus (<code>evaluation/corpus_kr.json</code>)</h2>
+        <p>The opt-in clean-room Korean PII rulepack (<code>--rulepack kr</code> / <code>rulepacks=("kr",)</code>) has its own public synthetic regression corpus with citizen and foreigner RRNs, NTS-checksummed BRNs, context-anchored Korean bank accounts, context-anchored contiguous Korean mobile numbers, and negative controls.</p>
+        <div class="cards">
+          <div class="card"><h3>45 cases</h3><p>31 positive and 14 negative clean-room synthetic cases.</p><span class="more">evaluation/corpus_kr.json</span></div>
+          <div class="card"><h3>41 expected findings</h3><p>Across <code>KR_RRN</code>, <code>KR_BRN</code>, <code>KR_BANK_ACCOUNT</code>, <code>PHONE</code>, and <code>EMAIL</code>.</p><span class="more">Exact type counts</span></div>
+          <div class="card"><h3>1.000 precision</h3><p>Zero false positives on invalid checksums, unanchored numbers, dates, and versions.</p><span class="more">0 false positives</span></div>
+          <div class="card"><h3>1.000 recall</h3><p>Every labeled supported-shape Korean PII finding was detected.</p><span class="more">0 false negatives</span></div>
+        </div>
+        <pre><code>python evaluation/evaluate.py --corpus evaluation/corpus_kr.json --rulepack kr --check
+python evaluation/evaluate.py --corpus evaluation/corpus_kr.json --rulepack kr --json</code></pre>
+        <pre class="out"><code>pyveil synthetic detector regression evaluation
+cases: 45 (31 positive, 14 negative)
+expected findings: 41
+precision: 1.000
+recall: 1.000
+false positives: 0
+false negatives: 0
+mismatches: 0
+scope: synthetic supported-shape regression only; not real-world PII recall</code></pre>
+        <table>
+          <thead><tr><th>Finding</th><th>Covered examples</th><th>Important limit</th></tr></thead>
+          <tbody>
+            <tr><td><code>KR_RRN</code></td><td>Citizen (<code>1-4</code>) &amp; foreigner (<code>5-8</code>) hyphenated and keyword-anchored contiguous 13-digit RRNs</td><td>Enforces century-aware date and legacy mod-11 check digit by default; pass <code>korean_pii_rules(strict_checksum=False)</code> for randomized post-October 2020 RRNs</td></tr>
+            <tr><td><code>KR_BRN</code></td><td>Hyphenated and keyword-anchored contiguous 10-digit business registration numbers</td><td>Validates NTS checksum and rejects all-same-digit placeholders; unanchored 10-digit IDs are ignored</td></tr>
+            <tr><td><code>KR_BANK_ACCOUNT</code></td><td>10-14 digit accounts near Korean bank names or account keywords</td><td>Context-anchored by design; unanchored tracking/order numbers are intentionally excluded</td></tr>
+            <tr><td><code>PHONE</code> (KR context)</td><td>Keyword-anchored contiguous <code>01[016789]</code> mobile numbers</td><td>Requires surrounding phone/mobile context keyword to avoid colliding with arbitrary 11-digit IDs</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="comparison-benchmark">
+        <h2>Reproducible local comparison benchmark</h2>
+        <p><code>evaluation/benchmark_compare.py</code> measures <code>pyveil</code>, <code>presidio-analyzer</code>, and <code>guardrails-ai</code> side by side in isolated <code>uv</code> virtual environments on the same Python runtime, writing verified JSON diagnostics to <code>evaluation/benchmark-results.json</code>.</p>
+        <pre><code>python3 evaluation/benchmark_compare.py --python 3.12 --passes 50 --output evaluation/benchmark-results.json</code></pre>
+        <p>Latest local measurement on Apple M6 (12 logical cores, <code>arm64</code>, Darwin 27.0.0) with Python <code>3.12.15</code> (<code>2026-11-30T05:52:35Z</code>, 50 warm passes / 1,950 documents on <code>evaluation/corpus.json</code>): <code>pyveil 0.4.0</code> recorded <code>0</code> runtime dependencies, <code>262.19 KB</code> (<code>0.256 MB</code>) installed footprint, <code>13.028 ms</code> median cold import+init, <code>0.0125 ms</code> warm median / <code>0.0202 ms</code> p95 per document (<code>73,212.6 docs/sec</code>), and <code>1.000</code> precision / <code>1.000</code> recall on both the 20-case shared PII subset and the 39-case full corpus.</p>
+        <p>See the <a href="guides/pyveil-vs-presidio.html#measured-comparison">measured local comparison table</a> for exact verbatim numbers for <code>presidio-analyzer 2.2.366</code> and <code>guardrails-ai 0.11.0</code>, including air-gap status and fair NER scope disclosure.</p>
       </section>
 
       <section>

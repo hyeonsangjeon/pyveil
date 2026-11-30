@@ -1,0 +1,13 @@
+# Codex configuration for local pyveil PII and secret redaction.
+# Export PYVEIL_SECRET in your shell environment before launching Codex.
+
+[mcp_servers.example]
+command = "python3"
+args = ["-m", "pyveil", "proxy", "--", "npx", "-y", "@modelcontextprotocol/server-filesystem", "."]
+env_vars = ["PYVEIL_SECRET"]
+
+[hooks.PreToolUse]
+command = "python3 -m pyveil hook pre-tool-use --client codex"
+
+[hooks.PostToolUse]
+command = "python3 -m pyveil hook post-tool-use --client codex"

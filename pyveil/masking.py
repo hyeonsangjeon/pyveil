@@ -16,6 +16,10 @@ def mask_value(entity_type: str, value: str, level: Level, stable_placeholder: s
         return _mask_phone_low(value)
     if entity_type == "CREDIT_CARD":
         return _mask_card_low(value)
+    if entity_type == "KR_RRN":
+        return _mask_kr_rrn_low(value)
+    if entity_type == "KR_BRN":
+        return _mask_kr_brn_low(value)
     return f"[{entity_type}]"
 
 
@@ -80,3 +84,18 @@ def _mask_card_low(value: str) -> str:
         else:
             result.append(char)
     return "".join(result)
+
+
+def _mask_kr_rrn_low(value: str) -> str:
+    digits = [char for char in value if char.isdigit()]
+    if len(digits) != 13:
+        return "[KR_RRN]"
+    return "".join("*" if char.isdigit() else char for char in value)
+
+
+def _mask_kr_brn_low(value: str) -> str:
+    digits = [char for char in value if char.isdigit()]
+    if len(digits) != 10:
+        return "[KR_BRN]"
+    return "".join("*" if char.isdigit() else char for char in value)
+

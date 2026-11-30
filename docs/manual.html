@@ -431,12 +431,17 @@
         <a href="#ollama">Ollama</a>
         <a href="#azure-openai">Azure OpenAI</a>
         <a href="#cli">Command line</a>
+        <a href="#mcp-proxy">MCP proxy</a>
+        <a href="#agent-hooks">Agent hooks &amp; skill</a>
+        <a href="#korean-pii">Korean PII rulepack</a>
+        <a href="#audit-log">Audit logging</a>
         <a href="#integrations">Integrations</a>
       </div>
       <div class="nav-group">
         <h4>Reference</h4>
         <a href="#api">API reference</a>
         <a href="#detectors">Detectors &amp; masking</a>
+        <a href="#benchmarks">Measured benchmarks</a>
         <a href="#safety">Safety &amp; non-goals</a>
         <a href="#faq">FAQ</a>
       </div>
@@ -448,10 +453,12 @@
         <h1><strong>pyveil</strong> manual</h1>
         <p class="tagline">Local PII and secret redaction for Python LLM apps, AI agents, tools, MCP, memory, logs, and traces.</p>
         <p class="lede">
-          <strong>pyveil</strong> is dependency-free redaction middleware. You put it on the boundary between raw
-          context and anything an agent touches &mdash; a model prompt, a tool call, an MCP resource, a memory
-          store, a trace exporter, or a log sink. The core is standard-library only: deterministic HMAC
-          placeholders, channel-aware policy, and high-precision detectors.
+          <strong>pyveil</strong> is zero-dependency local redaction middleware. Wrap stdio or Streamable HTTP/SSE MCP
+          servers with <a href="#mcp-proxy"><code>pyveil proxy</code></a>, guard Claude Code, Codex, and GitHub Copilot
+          CLI tool calls with <a href="#agent-hooks"><code>pyveil hook</code></a>, or call <code>Veil</code> explicitly
+          on Python application boundaries &mdash; prompts, tool calls, MCP resources, memory stores, trace exporters,
+          and log sinks. The core is standard-library only: deterministic HMAC placeholders, channel-aware policy,
+          optional Korean PII detection (<code>--rulepack kr</code>), and raw-free JSONL audit logging.
         </p>
 
         <div class="flow" aria-hidden="true">
@@ -504,7 +511,7 @@ ollama pull qwen3.5:4b</code></pre>
         <p>Install the latest <code>main</code> directly from GitHub:</p>
         <pre><code>pip install "git+https://github.com/hyeonsangjeon/pyveil.git"</code></pre>
         <p>Pin to a released tag for reproducible builds:</p>
-        <pre><code>pip install "git+https://github.com/hyeonsangjeon/pyveil.git@v0.3.1"</code></pre>
+        <pre><code>pip install "git+https://github.com/hyeonsangjeon/pyveil.git@v0.4.0"</code></pre>
 
         <h3>For development (editable clone)</h3>
         <pre><code>git clone https://github.com/hyeonsangjeon/pyveil.git
@@ -570,7 +577,7 @@ print(safe.text)
         Python 3.8+ and pip must already be available.</p>
         <pre><code>python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install pyveil==0.3.1
+python -m pip install pyveil==0.4.0
 python -m pyveil init --example
 python -m pyveil run</code></pre>
         <p><code>--example</code> creates a labeled synthetic input file. <code>run</code> reads it from disk
@@ -583,7 +590,7 @@ python -m pyveil run</code></pre>
         directory, and environment variables do not silently override its channel, scope, or level.</p>
         <pre><code>{
   "schema_version": 1,
-  "pyveil_version": "0.3.1",
+  "pyveil_version": "0.4.0",
   "input": "input.example.json",
   "input_format": "json",
   "input_origin": "synthetic",
@@ -1176,9 +1183,11 @@ pyveil redact request.json --channel tool.call.result --format json &gt; request
         <table>
           <thead><tr><th>Command</th><th>What it does</th></tr></thead>
           <tbody>
+            <tr><td><code>pyveil proxy</code></td><td>Zero-dependency local MCP stdio wrapper or Streamable HTTP/SSE reverse proxy (<code>--transport stdio|http</code>, <code>--on-block error|redact</code>, <code>--rulepack</code>, <code>--audit-log</code>, <code>--redact-stderr</code>).</td></tr>
+            <tr><td><code>pyveil hook</code></td><td>Coding-agent <code>pre-tool-use</code>, <code>post-tool-use</code>, and <code>print-config --target claude-code|copilot-cli|codex</code> guards (<code>--rulepack</code>, <code>--audit-log</code>).</td></tr>
             <tr><td><code>pyveil demo</code></td><td>Run a synthetic before/after demo without configuration.</td></tr>
-            <tr><td><code>pyveil redact [PATH]</code></td><td>Redact a file or stdin. <code>--channel</code>, <code>--level low|high</code>, <code>--format text|json</code>.</td></tr>
-            <tr><td><code>pyveil scan [PATH]</code></td><td>Detect and emit findings + stats as JSON (no raw values).</td></tr>
+            <tr><td><code>pyveil redact [PATH]</code></td><td>Redact a file or stdin. <code>--channel</code>, <code>--level low|high</code>, <code>--format text|json</code>, <code>--rulepack</code>, <code>--audit-log</code>.</td></tr>
+            <tr><td><code>pyveil scan [PATH]</code></td><td>Detect and emit findings + stats as JSON (no raw values). Supports <code>--rulepack</code> and <code>--audit-log</code>.</td></tr>
             <tr><td><code>pyveil init [PATH]</code></td><td>Create executable <code>pyveil.json</code>. Use <code>--input FILE</code> or <code>--example</code>; never overwrites files.</td></tr>
             <tr><td><code>pyveil test-config [PATH]</code></td><td>Validate the entire JSON schema and version pin without executing.</td></tr>
             <tr><td><code>pyveil run [PATH]</code></td><td>Process the configured file and persist output plus receipt in a new private directory.</td></tr>
@@ -1213,6 +1222,112 @@ echo '{"user":"alice@example.com"}' | pyveil redact --channel tool.call.result -
 <span class="tok-out"># {"data":{"user":"[EMAIL:a3d2b564c825]"},"stats":{"total_findings":1, ...}}</span></code></pre>
 
         <p>A blocked payload exits non-zero and prints a summary (counts by type, no raw values) to stderr.</p>
+      </section>
+
+      <!-- ============ MCP PROXY ============ -->
+      <section id="mcp-proxy">
+        <h2>One-command MCP proxy</h2>
+        <p>Place <code>pyveil proxy</code> between an MCP client and any stdio or Streamable HTTP/SSE MCP server to
+        check <code>tools/call</code> arguments on <code>tool.call.arguments</code> and redact tool results
+        (<code>tool.call.result</code>), MCP resources (<code>mcp.resource.content</code>), and prompts locally before
+        they enter model context.</p>
+        <pre><code>export PYVEIL_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+
+<span class="tok-cmt"># Stdio drop-in wrapper (auto-detects Content-Length and NDJSON framing)</span>
+python3 -m pyveil proxy --rulepack kr --audit-log pyveil-audit.jsonl --redact-stderr \
+  -- npx -y @modelcontextprotocol/server-filesystem .
+
+<span class="tok-cmt"># Streamable HTTP / SSE local reverse proxy (incremental SSE data: frame redaction)</span>
+python3 -m pyveil proxy \
+  --transport http \
+  --listen 127.0.0.1:8787 \
+  --upstream http://127.0.0.1:9000/mcp \
+  --rulepack kr \
+  --audit-log pyveil-audit.jsonl</code></pre>
+        <ul>
+          <li><strong>Fail-closed blocking (<code>-32001</code>):</strong> Under default <code>--on-block error</code>,
+          credentials in <code>tools/call</code> arguments are rejected before upstream dispatch with a raw-free
+          JSON-RPC <code>-32001</code> error. Pass <code>--on-block redact</code> to replace with placeholders instead.</li>
+          <li><strong>Explicit secret required:</strong> <code>PYVEIL_SECRET</code> (or <code>--secret</code> /
+          <code>--secret-env</code>) is required; the proxy fails closed when unset.</li>
+        </ul>
+        <p>See the <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/docs/integrations/mcp.md">full MCP proxy guide</a>
+        for Claude Desktop, Claude Code, and Codex configuration snippets.</p>
+      </section>
+
+      <!-- ============ AGENT HOOKS ============ -->
+      <section id="agent-hooks">
+        <h2>Coding-agent hooks &amp; portable skill</h2>
+        <p><code>pyveil hook</code> guards <code>PreToolUse</code> and <code>PostToolUse</code> boundaries for
+        <strong>Claude Code</strong>, <strong>Codex</strong>, and <strong>GitHub Copilot CLI</strong> using only the
+        Python standard library.</p>
+        <pre><code>export PYVEIL_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+
+python3 -m pyveil hook print-config --target claude-code
+python3 -m pyveil hook print-config --target copilot-cli
+python3 -m pyveil hook print-config --target codex</code></pre>
+        <p>Append <code>--rulepack kr --audit-log pyveil-audit.jsonl</code> to include Korean PII detection and
+        raw-free JSONL auditing in the printed template.</p>
+        <ul>
+          <li><code>pre-tool-use</code> (default <code>--mode block</code>) denies tool calls carrying default-blocked
+          credentials or heuristic sensitive file-path references (<code>.env</code>, <code>.env.*</code> excluding safe
+          templates, <code>*.pem</code>, <code>*.key</code>, <code>id_rsa</code>, <code>id_ed25519</code>,
+          <code>.aws/credentials</code>, <code>.netrc</code>), or rewrites arguments with <code>--mode redact</code>.</li>
+          <li><code>post-tool-use</code> is always non-blocking and redacts tool outputs on <code>tool.call.result</code>.</li>
+          <li>Ready-to-use repository files:
+          <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/hooks/claude-code/settings.json"><code>hooks/claude-code/settings.json</code></a>,
+          <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/hooks/codex/config.toml"><code>hooks/codex/config.toml</code></a>,
+          <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/hooks/copilot-cli/hooks.json"><code>hooks/copilot-cli/hooks.json</code></a>,
+          portable skill <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/skills/pyveil/SKILL.md"><code>skills/pyveil/SKILL.md</code></a>, and
+          <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/docs/integrations/agent-hooks.md">full hook documentation</a>.</li>
+        </ul>
+        <div class="callout warn">
+          <p><span class="c-label">Heuristic path guard limits</span></p>
+          <p>The sensitive-path check is a string-level filename heuristic complementing content redaction. It is
+          <strong>not</strong> an OS sandbox or filesystem access control layer.</p>
+        </div>
+      </section>
+
+      <!-- ============ KOREAN PII ============ -->
+      <section id="korean-pii">
+        <h2>Optional Korean PII rulepack (<code>--rulepack kr</code>)</h2>
+        <p>Enable opt-in clean-room Korean PII detection via <code>--rulepack kr</code> on the CLI or
+        <code>rulepacks=("kr",)</code> / <code>korean_pii_rules()</code> in Python:</p>
+        <pre><code>import secrets
+from pyveil import Veil, korean_pii_rules
+
+veil = Veil.high(secret=secrets.token_bytes(32), scope="kr/session", rulepacks=("kr",))
+
+<span class="tok-cmt"># Optional relaxed checksum mode for post-October 2020 randomized RRNs</span>
+veil_relaxed = Veil.high(
+    secret=secrets.token_bytes(32),
+    scope="kr/session",
+    rules=korean_pii_rules(strict_checksum=False),
+)</code></pre>
+        <table>
+          <thead><tr><th>Entity</th><th>Coverage and validation</th><th>LOW output</th></tr></thead>
+          <tbody>
+            <tr><td><code>KR_RRN</code></td><td>Citizen (<code>1-4</code>) and foreigner (<code>5-8</code>) RRNs with century-aware calendar date and mod-11 checksum (<code>strict_checksum=False</code> optional)</td><td><code>******-*******</code> (zero DOB/gender leakage)</td></tr>
+            <tr><td><code>KR_BRN</code></td><td>Korean business registration numbers validated with the National Tax Service (NTS) checksum</td><td><code>***-**-*****</code></td></tr>
+            <tr><td><code>KR_BANK_ACCOUNT</code></td><td>Context-anchored 10&ndash;14 digit Korean bank accounts near bank names or account keywords</td><td><code>[KR_BANK_ACCOUNT]</code></td></tr>
+            <tr><td><code>PHONE</code> (KR context)</td><td>Context-anchored contiguous <code>01[016789]</code> mobile numbers alongside built-in hyphenated Korean numbers</td><td><code>010****5678</code></td></tr>
+          </tbody>
+        </table>
+        <p>Verified against the 45-case clean-room synthetic corpus (<code>31</code> positive, <code>14</code> negative,
+        <code>41</code> expected findings, <code>1.000</code> precision / <code>1.000</code> recall). See
+        <a href="evaluation.html#korean-corpus">Korean corpus evaluation</a> and
+        <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/docs/detector-provenance.md">detector provenance</a>.</p>
+      </section>
+
+      <!-- ============ AUDIT LOG ============ -->
+      <section id="audit-log">
+        <h2>Structured raw-free JSONL audit log</h2>
+        <p>Pass <code>--audit-log &lt;file|stderr&gt;</code> to <code>pyveil proxy</code>, <code>pyveil hook</code>,
+        <code>pyveil redact</code>, or <code>pyveil scan</code> (or use <code>pyveil.AuditLogger</code> in Python) to
+        emit one metadata-only JSONL record per boundary check (<code>schema_version: 1</code>). Audit logs intentionally
+        omit raw sensitive values, payload bodies, secrets, raw file paths, and placeholder tokens:</p>
+        <pre><code>{"schema_version":1,"timestamp":"2026-11-30T05:52:35.000Z","event":"hook.pre_tool_use","direction":"local","channel":"tool.call.arguments","action":"blocked","finding_count":1,"entity_counts":{"SENSITIVE_PATH":1},"rule_ids":["dotenv_file"],"latency_ms":0.214,"scope":"agent-hook","tool_name":"Read","reason":"pyveil blocked tool call: sensitive file path reference (dotenv_file)"}
+{"schema_version":1,"timestamp":"2026-11-30T05:52:35.120Z","event":"proxy.response","direction":"upstream_to_client","channel":"tool.call.result","action":"redacted","finding_count":2,"entity_counts":{"EMAIL":1,"KR_RRN":1},"rule_ids":["email_address","kr_rrn_hyphenated"],"latency_ms":0.041,"scope":"mcp-proxy","method":"tools/call","request_id":7}</code></pre>
       </section>
 
       <!-- ============ INTEGRATIONS ============ -->
@@ -1263,7 +1378,7 @@ safe_resource = redact_resource(raw_resource, veil)         <span class="tok-cmt
 
         <h3>The <code>Veil</code> class</h3>
         <div class="api-item">
-          <div class="api-sig"><span class="kw">class</span> <span class="fn">Veil</span>(secret, level=Level.HIGH, scope="default", policy=None, placeholder_length=12, max_input_chars=1_000_000, rules=())</div>
+          <div class="api-sig"><span class="kw">class</span> <span class="fn">Veil</span>(secret, level=Level.HIGH, scope="default", policy=None, placeholder_length=12, max_input_chars=1_000_000, rules=(), rulepacks=())</div>
           <div class="api-body">
             <p>The redaction facade. Build one per tenant, session, or run.</p>
             <table>
@@ -1276,13 +1391,14 @@ safe_resource = redact_resource(raw_resource, veil)         <span class="tok-cmt
                 <tr><td><code>placeholder_length</code></td><td><code>int</code></td><td>Digest hex length, minimum 8, default 12.</td></tr>
                 <tr><td><code>max_input_chars</code></td><td><code>int | None</code></td><td>Input size cap; <code>None</code> disables it.</td></tr>
                 <tr><td><code>rules</code></td><td><code>Sequence[CustomRule]</code></td><td>Known sensitive values and trusted application regexes.</td></tr>
+                <tr><td><code>rulepacks</code></td><td><code>Sequence[str]</code></td><td>Optional named rulepacks, such as <code>("kr",)</code>.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
 
         <div class="api-item">
-          <div class="api-sig"><span class="fn">Veil.high</span>(secret, scope="default", policy=None, max_input_chars=1_000_000, rules=()) &nbsp;&middot;&nbsp; <span class="fn">Veil.low</span>(...)</div>
+          <div class="api-sig"><span class="fn">Veil.high</span>(secret, scope="default", policy=None, max_input_chars=1_000_000, rules=(), rulepacks=()) &nbsp;&middot;&nbsp; <span class="fn">Veil.low</span>(...)</div>
           <div class="api-body"><p>Classmethod constructors for a HIGH redactor (agent/tool boundaries) or a LOW redactor (human-facing previews). <code>Veil.low</code> uses a LOW default policy.</p></div>
         </div>
 
@@ -1322,8 +1438,18 @@ safe_resource = redact_resource(raw_resource, veil)         <span class="tok-cmt
           </div>
           <div class="api-item">
             <div class="api-sig"><span class="kw">enum</span> <span class="fn">Entity</span></div>
-            <div class="api-body"><p>Nine entity types &mdash; see <a href="#detectors">Detectors</a>.</p></div>
+            <div class="api-body"><p>Built-in and rulepack entity types &mdash; see <a href="#detectors">Detectors</a> and <a href="#korean-pii">Korean PII</a>.</p></div>
           </div>
+        </div>
+
+        <div class="api-item">
+          <div class="api-sig"><span class="fn">korean_pii_rules</span>(strict_checksum=True) &nbsp;&middot;&nbsp; <span class="fn">get_rulepack</span>(name) &nbsp;&middot;&nbsp; <span class="fn">available_rulepacks</span>()</div>
+          <div class="api-body"><p>Opt-in rulepack helpers. Pass <code>rulepacks=("kr",)</code> to <code>Veil</code> or construct customized Korean PII rules directly.</p></div>
+        </div>
+
+        <div class="api-item">
+          <div class="api-sig"><span class="kw">class</span> <span class="fn">AuditLogger</span> &nbsp;&middot;&nbsp; <span class="kw">dataclass</span> <span class="fn">AuditEvent</span></div>
+          <div class="api-body"><p>Thread-safe, raw-free JSONL boundary audit logger and event record (<code>schema_version: 1</code>). See <a href="#audit-log">Audit logging</a>.</p></div>
         </div>
 
         <div class="api-item">
@@ -1395,14 +1521,53 @@ safe_resource = redact_resource(raw_resource, veil)         <span class="tok-cmt
         <code>Token</code>, and <code>ApiKey</code> schemes. Phone detection covers common Korean, separated
         international, and compact E.164 shapes; it is not a country-aware phone-number parser.</p>
 
-        <p>See the <a href="evaluation.html">reproducible synthetic detector evaluation</a> for the public corpus,
-        exact CI pass criteria, current supported-shape results, and limitations.</p>
+        <p>See the <a href="evaluation.html">reproducible synthetic detector evaluation</a> (core 39-case corpus and
+        <a href="evaluation.html#korean-corpus">45-case optional Korean PII corpus</a>) for public corpora, exact CI
+        pass criteria, current supported-shape results, and limitations. See <a href="#korean-pii">Korean PII rulepack</a>
+        for opt-in <code>KR_RRN</code>, <code>KR_BRN</code>, <code>KR_BANK_ACCOUNT</code>, and contiguous mobile rules.</p>
 
         <h3>What is intentionally not detected</h3>
         <p>Core does not broadly discover personal names, postal addresses, or arbitrary domain-specific identifiers
         (account, billing, telecom, membership, device IDs). Broad semantic detection has higher false-positive and
         false-negative risk. Add known values and narrow domain IDs with <code>CustomRule</code>, or layer a dedicated
         NER system upstream when unknown semantic entities must be discovered.</p>
+      </section>
+
+      <!-- ============ BENCHMARKS ============ -->
+      <section id="benchmarks">
+        <h2>Measured local benchmarks</h2>
+        <p>Measured locally in isolated <code>uv</code> virtual environments on <strong>Apple M6</strong>
+        (<code>12</code> logical cores, <code>arm64</code>, Darwin <code>27.0.0</code>), <strong>Python
+        <code>3.12.15</code></strong>, at <code>2026-11-30T05:52:35Z</code> (<code>50</code> warm passes /
+        <code>1,950</code> documents on <code>evaluation/corpus.json</code>: <code>39</code> cases, <code>36</code>
+        expected findings; shared PII subset: <code>20</code> cases, <code>15</code> expected findings). Source:
+        <a href="https://github.com/hyeonsangjeon/pyveil/blob/main/evaluation/benchmark-results.json"><code>evaluation/benchmark-results.json</code></a>.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>pyveil 0.4.0</th>
+              <th>presidio-analyzer 2.2.366</th>
+              <th>guardrails-ai 0.11.0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Runtime deps (packages)</td><td><code>0</code> (<code>1</code>)</td><td><code>51</code> (<code>52</code>)</td><td><code>112</code> (<code>113</code>, base only)</td></tr>
+            <tr><td>Disk footprint (excl. <code>__pycache__</code>)</td><td><code>262.19 KB</code> (<code>0.256 MB</code>)</td><td><code>113,618.88 KB</code> (<code>110.956 MB</code>)</td><td><code>313,782.63 KB</code> (<code>306.428 MB</code>, base)</td></tr>
+            <tr><td>Cold import / import + init (median)</td><td><code>13.018 ms</code> / <code>13.028 ms</code></td><td><code>428.528 ms</code> / <code>591.644 ms</code></td><td><code>923.011 ms</code> / unavailable offline</td></tr>
+            <tr><td>Warm latency median / p95</td><td><code>0.0125 ms</code> / <code>0.0202 ms</code></td><td><code>1.3898 ms</code> / <code>2.2113 ms</code> (scoped); <code>1.5472 ms</code> / <code>2.4166 ms</code> (default)</td><td>Not measured offline</td></tr>
+            <tr><td>Warm throughput (1,950 docs)</td><td><code>73,212.6 docs/sec</code></td><td><code>685.6 docs/sec</code> (scoped); <code>616.9 docs/sec</code> (default)</td><td>Not measured offline</td></tr>
+            <tr><td>Shared PII subset P / R (20 cases)</td><td><code>1.000</code> / <code>1.000</code></td><td><code>0.9231</code> / <code>0.8000</code></td><td>Not measured offline</td></tr>
+            <tr><td>Full corpus P / R (39 cases)</td><td><code>1.000</code> / <code>1.000</code></td><td><code>0.8750</code> / <code>0.3889</code></td><td>Not measured offline</td></tr>
+            <tr><td>Air-gap offline status</td><td>Runnable offline; no model download or Hub token</td><td>Runnable offline once spaCy wheel pre-installed (<code>en_core_web_sm</code> ~12.2 MiB here vs default <code>en_core_web_lg</code> ~382 MiB)</td><td><code>airgap_pii_unavailable</code> (<code>0</code> bundled PII validators; Hub token or separate packages/models required)</td></tr>
+          </tbody>
+        </table>
+        <pre><code>python3 evaluation/benchmark_compare.py --python 3.12 --passes 50 --output evaluation/benchmark-results.json</code></pre>
+        <p><strong>Fair NER disclosure:</strong> <code>evaluation/corpus.json</code> is a synthetic supported-shape
+        regression corpus, not a real-world NLP benchmark. Presidio provides spaCy/transformer NER discovery of unknown
+        names, locations, organizations, and dates that pyveil deliberately does not attempt. See the
+        <a href="guides/pyveil-vs-presidio.html#measured-comparison">full comparison guide</a> and
+        <a href="evaluation.html#comparison-benchmark">evaluation page</a>.</p>
       </section>
 
       <!-- ============ SAFETY ============ -->
